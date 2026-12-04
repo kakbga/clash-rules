@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Mihomo 规则集是二进制文件，禁止任何换行/编码转换
+*.mrs binary
