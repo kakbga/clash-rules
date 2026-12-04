@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release}"
+BASE_URL="${BASE_URL:-https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release}"
 RAW_DIR="raw/loyalsoldier"
 OUT_DIR="out/loyalsoldier"
 
