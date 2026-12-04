@@ -96,7 +96,7 @@ rules:
 
 ---
 
-## 全量 `rule-providers` 订阅模版（按需选用）
+## 全量 rule-providers 订阅模版（按需选用）
 
 ```yaml
 rule-providers:
