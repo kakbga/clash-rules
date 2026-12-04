@@ -1,5 +1,8 @@
-# Auto detect text files and perform LF normalization
+# 默认按文本处理并按仓库 LF 存储
 * text=auto
 
-# Mihomo 规则集是二进制文件，禁止任何换行/编码转换
+# 脚本固定 LF，避免在 Linux runner / Git Bash 上因 CRLF 失效
+*.sh text eol=lf
+
+# Mihomo 规则集是二进制，禁止任何换行/编码转换
 *.mrs binary

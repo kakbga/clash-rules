@@ -1,9 +1,12 @@
-mihomo.exe
-mihomo.zip
-raw/
-out/
-raw_rules/
-temp_rules/
-output/
+# 构建过程产物（每次运行重新生成，不入库）
+/raw/
+/out/
+
+# 本地构建用的 mihomo 可执行文件
+/mihomo
+/mihomo.exe
+/mihomo.zip
+
+# 系统 / 编辑器
 .DS_Store
 Thumbs.db
