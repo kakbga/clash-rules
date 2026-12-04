@@ -78,21 +78,21 @@ rules:
 
 ## 规则集列表 (Loyalsoldier 源)
 
-| 规则名称 | 规则类型 | 格式 | 订阅路径（`main` 分支） | 说明 |
+| 规则名称 | 规则类型 | 格式 | 订阅路径（main 分支） | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| `direct` | `domain` | `mrs` | `mrs/direct.mrs` | 常用直连域名 |
-| `cncidr` | `ipcidr` | `mrs` | `mrs/cncidr.mrs` | 中国大陆 IPv4/IPv6 段 |
-| `private` | `domain` | `mrs` | `mrs/private.mrs` | 私有网络域名 |
-| `lancidr` | `ipcidr` | `mrs` | `mrs/lancidr.mrs` | 局域网 IP 段 |
-| `gfw` | `domain` | `mrs` | `mrs/gfw.mrs` | GFW 域名列表 |
-| `proxy` | `domain` | `mrs` | `mrs/proxy.mrs` | 常用代理域名 |
-| `reject` | `domain` | `mrs` | `mrs/reject.mrs` | 广告及隐私追踪域名 |
-| `apple` | `domain` | `mrs` | `mrs/apple.mrs` | 苹果常用服务域名 |
-| `google` | `domain` | `mrs` | `mrs/google.mrs` | 谷歌服务域名 |
-| `icloud` | `domain` | `mrs` | `mrs/icloud.mrs` | 苹果 iCloud 域名 |
-| `tld-not-cn` | `domain` | `mrs` | `mrs/tld-not-cn.mrs` | 非 .cn 顶级域名 |
-| `telegramcidr` | `ipcidr` | `mrs` | `mrs/telegramcidr.mrs` | Telegram IP 段 |
-| `greatfire` | `domain` | `mrs` | `mrs/greatfire.mrs` | GreatFire 域名列表 |
+| direct | domain | mrs | mrs/direct.mrs | 常用直连域名 |
+| cncidr | ipcidr | mrs | mrs/cncidr.mrs | 中国大陆 IPv4/IPv6 段 |
+| private | domain | mrs | mrs/private.mrs | 私有网络域名 |
+| lancidr | ipcidr | mrs | mrs/lancidr.mrs | 局域网 IP 段 |
+| gfw | domain | mrs | mrs/gfw.mrs | GFW 域名列表 |
+| proxy | domain | mrs | mrs/proxy.mrs | 常用代理域名 |
+| reject | domain | mrs | mrs/reject.mrs | 广告及隐私追踪域名 |
+| apple | domain | mrs | mrs/apple.mrs | 苹果常用服务域名 |
+| google | domain | mrs | mrs/google.mrs | 谷歌服务域名 |
+| icloud | domain | mrs | mrs/icloud.mrs | 苹果 iCloud 域名 |
+| tld-not-cn | domain | mrs | mrs/tld-not-cn.mrs | 非 .cn 顶级域名 |
+| telegramcidr | ipcidr | mrs | mrs/telegramcidr.mrs | Telegram IP 段 |
+| greatfire | domain | mrs | mrs/greatfire.mrs | GreatFire 域名列表 |
 
 ---
 
