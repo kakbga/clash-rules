@@ -44,9 +44,11 @@ jobs:
 
       - name: Publish rulesets to main
         run: |
-          # 产物落到仓库根目录的 mrs/，客户端用 raw.githubusercontent.com 直链订阅
-          rm -rf mrs
+          # 只清理本次生成的规则集文件，mrs/ 里其它文件（自定义规则）保持不动
           mkdir -p mrs
+          for f in out/loyalsoldier/*.mrs; do
+            rm -f "mrs/$(basename "$f")"
+          done
           cp -f out/loyalsoldier/*.mrs mrs/
 
           git config user.name "github-actions[bot]"
