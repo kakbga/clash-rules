@@ -30,8 +30,8 @@
 ├── scripts/build.sh             # 下载上游 txt，并把上游和自定义规则编译成 .mrs
 ├── scripts/mrs2list.py          # 用 mihomo 解码 .mrs 并转换为通用 .list
 ├── ruleset/
-│   ├── mrs/                     # MRS 发布目录（13 个上游 + 自定义，自动生成）
-│   └── list/                    # 通用 list 发布目录（与 mrs 一一对应）
+│   ├── mrs/                     # Mihomo (Clash.Meta) 二进制规则集 (.mrs 格式)
+│   └── list/                    # Shadowrocket/Loon/Surge/Quantumult X通用 .list 规则集
 ├── raw/                         # 运行时的上游原文，已 gitignore
 └── out/                         # 运行时的编译产物，已 gitignore
 ```
