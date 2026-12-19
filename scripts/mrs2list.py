@@ -11,8 +11,9 @@ The generated files use the Surge rule-set syntax without a policy:
 Shadowrocket, Loon and Surge can use these lists directly as RULE-SET files.
 Quantumult X can use them after its resource parser is enabled.
 
-The source of truth is always the compiled .mrs file. mihomo is used to decode
-it, so the .list output stays semantically identical to the .mrs ruleset.
+For list generation, the input is always the compiled .mrs file. mihomo is used
+to decode it, so the .list output stays semantically identical to the .mrs
+ruleset. Both upstream and custom .mrs files are produced by scripts/build.sh.
 """
 
 from __future__ import annotations
@@ -44,9 +45,6 @@ DOMAIN_RULES = frozenset(
 )
 IPCIDR_RULES = frozenset({"telegramcidr", "cncidr", "lancidr"})
 
-# Extra custom rulesets committed directly to ruleset/mrs.
-CUSTOM_DOMAIN_RULES = frozenset({"adobe", "ai", "steamcn"})
-
 
 def run_decoder(mihomo: str, behavior: str, source: Path, target: Path) -> str | None:
     """Decode one .mrs file. Return None on success, or the error output."""
@@ -70,11 +68,11 @@ def decode_ruleset(
 
     if name in IPCIDR_RULES:
         candidates = ["ipcidr"]
-    elif name in DOMAIN_RULES or name in CUSTOM_DOMAIN_RULES:
+    elif name in DOMAIN_RULES:
         candidates = ["domain"]
     else:
-        # Unknown custom rulesets: the MRS header records the behavior and
-        # mihomo refuses to decode it with the wrong one, so try both.
+        # Custom rulesets: the MRS header records the behavior and mihomo
+        # refuses to decode it with the wrong one, so try both.
         candidates = ["domain", "ipcidr"]
 
     errors = []

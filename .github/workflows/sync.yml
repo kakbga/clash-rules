@@ -44,16 +44,13 @@ jobs:
 
       - name: Publish rulesets to main
         run: |
-          # 只清理本次生成的 MRS 文件，ruleset/mrs/ 里其它文件（自定义规则）保持不动
+          # 上游规则和自定义规则均由本工作流生成，两个发布目录每次整体重建
           mkdir -p ruleset/mrs ruleset/list
-          for f in out/loyalsoldier/*.mrs; do
-            rm -f "ruleset/mrs/$(basename "$f")"
-          done
-          cp -f out/loyalsoldier/*.mrs ruleset/mrs/
+          rm -f ruleset/mrs/*.mrs ruleset/list/*.list
+          cp -f out/loyalsoldier/*.mrs out/custom/*.mrs ruleset/mrs/
 
-          # 以 ruleset/mrs/ 中的全部规则集（含自定义规则）为准生成通用 list
+          # 以刚生成的 ruleset/mrs/ 为准生成全部通用 list
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
-          rm -f ruleset/list/*.list
           cp -f out/list/*.list ruleset/list/
 
           git config user.name "github-actions[bot]"

@@ -6,14 +6,14 @@
 
 - **二进制编译**：体积缩减 60% ~ 80%，降低内存占用与解析耗时。
 - **通用兼容**：同一份规则同时提供通用 `.list` 格式，Shadowrocket、Loon、Surge 可直接引用，Quantumult X 开启资源解析器后也可使用。
-- **每日同步**：GitHub Actions 于北京时间每日 07:00（UTC 23:00）自动拉取上游规则并构建。
-- **结构规范**：源码保存在 `raw/<source>/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
+- **每日同步**：GitHub Actions 于北京时间每日 07:00（UTC 23:00）自动拉取上游规则，并连同 `custom/` 中的自定义规则一起构建。
+- **结构规范**：上游源码保存在 `raw/<source>/`，自定义规则源保存在 `custom/<behavior>/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
 > 订阅地址是 `main` 分支的 raw 直链，GitHub 侧约有 5 分钟缓存，规则更新不会瞬时生效；若所在网络无法直连 `raw.githubusercontent.com`，需要在客户端为规则集单独指定代理（`rule-providers` 的 `proxy` 字段）。
 
-> `ruleset/mrs/` 由同步任务自动维护：每次只覆盖下面规则集列表里的 13 个文件，其它文件（你的自定义规则）保持不动。自定义规则同样需要是 `mihomo convert-ruleset` 产出的 `.mrs` 文件，文件名不要和这 13 个重名。
+> `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录（13 个上游规则集 + 自定义规则集）。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
 
-> `ruleset/list/` 由同步任务根据 `ruleset/mrs/` 中的全部 `.mrs` 文件（含自定义规则）自动生成，请勿手动修改。
+> 转换链路：`custom/<behavior>/*.yaml`（以及上游 `raw/`）→ `mihomo convert-ruleset` 编译为 `.mrs` → `scripts/mrs2list.py` 解码生成通用 `.list`。文件名建议使用小写字母、数字和 `-`，不要与上游 13 个规则集重名。
 
 ---
 
@@ -22,14 +22,55 @@
 ```
 .
 ├── .github/workflows/sync.yml   # 每日 07:00 构建，并把产物提交回 main
-├── scripts/build.sh             # 下载上游 txt，用 mihomo 编译成 .mrs
+├── custom/
+│   └── domain/                  # 自定义 domain 规则源（手写 YAML）
+│       ├── adobe.yaml
+│       ├── ai.yaml
+│       └── steamcn.yaml
+├── scripts/build.sh             # 下载上游 txt，并把上游和自定义规则编译成 .mrs
 ├── scripts/mrs2list.py          # 用 mihomo 解码 .mrs 并转换为通用 .list
 ├── ruleset/
-│   ├── mrs/                     # MRS 发布目录（生成 13 个 + 你的自定义）
+│   ├── mrs/                     # MRS 发布目录（13 个上游 + 自定义，自动生成）
 │   └── list/                    # 通用 list 发布目录（与 mrs 一一对应）
 ├── raw/                         # 运行时的上游原文，已 gitignore
 └── out/                         # 运行时的编译产物，已 gitignore
 ```
+
+---
+
+## 自定义规则（custom）
+
+自定义规则只需在 `custom/` 下维护 YAML 源文件，同步任务会像处理上游规则一样自动编译并发布：
+
+- `custom/domain/*.yaml`：域名规则，对应 `behavior: domain`。
+- `custom/ipcidr/*.yaml`：IP 段规则，对应 `behavior: ipcidr`（需要时自行新建该目录）。
+- 文件名 `<name>.yaml` 即规则集名称，会生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`；不要与上游 13 个规则集重名。
+- 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
+- `ruleset/mrs/`、`ruleset/list/` 是生成产物，不要手动修改；删除或改名 `custom/` 中的源文件后，下次同步会自动移除对应的旧产物。
+
+域名源文件示例（当前 `adobe`、`ai`、`steamcn` 均属于此类）：
+
+```yaml
+payload:
+  - '+.adobe.com'      # DOMAIN-SUFFIX：匹配 adobe.com 及其子域名
+  - 'www.adobe.com'    # DOMAIN：仅精确匹配 www.adobe.com
+```
+
+IP 段源文件示例：
+
+```yaml
+payload:
+  - '1.2.3.0/24'        # 生成 IP-CIDR
+  - '2001:db8::/32'     # 生成 IP-CIDR6
+```
+
+当前自定义规则源：
+
+| 规则集 | behavior | 源文件 | 生成产物 |
+| :--- | :--- | :--- | :--- |
+| adobe | domain | `custom/domain/adobe.yaml` | `ruleset/mrs/adobe.mrs`、`ruleset/list/adobe.list` |
+| ai | domain | `custom/domain/ai.yaml` | `ruleset/mrs/ai.mrs`、`ruleset/list/ai.list` |
+| steamcn | domain | `custom/domain/steamcn.yaml` | `ruleset/mrs/steamcn.mrs`、`ruleset/list/steamcn.list` |
 
 ---
 
