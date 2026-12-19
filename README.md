@@ -132,7 +132,7 @@ rules:
 | tld-not-cn | domain | [tld-not-cn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/tld-not-cn.mrs) | [tld-not-cn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/tld-not-cn.list) | 非 .cn 顶级域名 |
 | telegramcidr | ipcidr | [telegramcidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/telegramcidr.mrs) | [telegramcidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/telegramcidr.list) | Telegram IP 段 |
 | greatfire | domain | [greatfire.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/greatfire.mrs) | [greatfire.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/greatfire.list) | GreatFire 域名列表 |
-| adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 直连相关域名（自定义） |
+| adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 屏蔽域名（自定义） |
 | ai | domain | [ai.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/ai.mrs) | [ai.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/ai.list) | AI 合集代理域名（自定义） |
 | steamcn | domain | [steamcn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/steamcn.mrs) | [steamcn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/steamcn.list) | Steam 直连相关域名（自定义） |
 
