@@ -245,6 +245,30 @@ rule-providers:
     url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/lancidr.mrs"
     path: ./ruleset/lancidr.mrs
     interval: 86400
+
+  adobe:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs"
+    path: ./ruleset/adobe.mrs
+    interval: 86400
+
+  ai:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/ai.mrs"
+    path: ./ruleset/ai.mrs
+    interval: 86400
+
+  steamcn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/steamcn.mrs"
+    path: ./ruleset/steamcn.mrs
+    interval: 86400
 ```
 
 ---

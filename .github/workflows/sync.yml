@@ -47,7 +47,10 @@ jobs:
           # 上游规则和自定义规则均由本工作流生成，两个发布目录每次整体重建
           mkdir -p ruleset/mrs ruleset/list
           rm -f ruleset/mrs/*.mrs ruleset/list/*.list
-          cp -f out/loyalsoldier/*.mrs out/custom/*.mrs ruleset/mrs/
+          cp -f out/loyalsoldier/*.mrs ruleset/mrs/
+          if compgen -G "out/custom/*.mrs" > /dev/null; then
+            cp -f out/custom/*.mrs ruleset/mrs/
+          fi
 
           # 以刚生成的 ruleset/mrs/ 为准生成全部通用 list
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
@@ -63,5 +66,5 @@ jobs:
           fi
 
           git commit -m "chore: sync rulesets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-          git pull --rebase origin main || true
+          git pull --rebase origin main
           git push origin HEAD:main
