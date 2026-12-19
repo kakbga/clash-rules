@@ -44,16 +44,16 @@ jobs:
 
       - name: Publish rulesets to main
         run: |
-          # 只清理本次生成的规则集文件，mrs/ 里其它文件（自定义规则）保持不动
-          mkdir -p mrs
+          # 只清理本次生成的规则集文件，ruleset/mrs/ 里其它文件（自定义规则）保持不动
+          mkdir -p ruleset/mrs
           for f in out/loyalsoldier/*.mrs; do
-            rm -f "mrs/$(basename "$f")"
+            rm -f "ruleset/mrs/$(basename "$f")"
           done
-          cp -f out/loyalsoldier/*.mrs mrs/
+          cp -f out/loyalsoldier/*.mrs ruleset/mrs/
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A mrs
+          git add -A ruleset/mrs
 
           if git diff --cached --quiet; then
             echo "Rulesets unchanged, nothing to commit."
