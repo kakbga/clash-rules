@@ -64,14 +64,6 @@ payload:
   - '2001:db8::/32'     # 生成 IP-CIDR6
 ```
 
-当前自定义规则源：
-
-| 规则集 | behavior | 源文件 | 生成产物 |
-| :--- | :--- | :--- | :--- |
-| adobe | domain | `custom/domain/adobe.yaml` | `ruleset/mrs/adobe.mrs`、`ruleset/list/adobe.list` |
-| ai | domain | `custom/domain/ai.yaml` | `ruleset/mrs/ai.mrs`、`ruleset/list/ai.list` |
-| steamcn | domain | `custom/domain/steamcn.yaml` | `ruleset/mrs/steamcn.mrs`、`ruleset/list/steamcn.list` |
-
 ---
 
 ## 推荐配置（白名单：绕过大陆模式）
