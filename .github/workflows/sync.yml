@@ -56,17 +56,6 @@ jobs:
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
           cp -f out/list/*.list ruleset/list/
 
-          # classical 规则（如 DOMAIN-KEYWORD）无法生成 MRS，直接发布为通用 list
-          for f in custom/classical/*.list; do
-            [[ -e "$f" ]] || continue
-            name="$(basename "$f")"
-            if [[ -e "ruleset/list/$name" ]]; then
-              echo "ERROR: classical list '$name' conflicts with another ruleset name." >&2
-              exit 1
-            fi
-            cp -f "$f" "ruleset/list/$name"
-          done
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A ruleset/mrs ruleset/list
