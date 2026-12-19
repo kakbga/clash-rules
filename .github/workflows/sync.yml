@@ -1,4 +1,4 @@
-name: Sync and Build MRS Rulesets
+name: Sync and Build Rulesets
 
 on:
   schedule:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Convert and Publish MRS
+    name: Convert and Publish Rulesets
     runs-on: ubuntu-latest
 
     steps:
@@ -44,22 +44,27 @@ jobs:
 
       - name: Publish rulesets to main
         run: |
-          # 只清理本次生成的规则集文件，ruleset/mrs/ 里其它文件（自定义规则）保持不动
-          mkdir -p ruleset/mrs
+          # 只清理本次生成的 MRS 文件，ruleset/mrs/ 里其它文件（自定义规则）保持不动
+          mkdir -p ruleset/mrs ruleset/list
           for f in out/loyalsoldier/*.mrs; do
             rm -f "ruleset/mrs/$(basename "$f")"
           done
           cp -f out/loyalsoldier/*.mrs ruleset/mrs/
 
+          # 以 ruleset/mrs/ 中的全部规则集（含自定义规则）为准生成通用 list
+          python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
+          rm -f ruleset/list/*.list
+          cp -f out/list/*.list ruleset/list/
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ruleset/mrs
+          git add -A ruleset/mrs ruleset/list
 
           if git diff --cached --quiet; then
             echo "Rulesets unchanged, nothing to commit."
             exit 0
           fi
 
-          git commit -m "chore: sync mrs rulesets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git commit -m "chore: sync rulesets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           git pull --rebase origin main || true
           git push origin HEAD:main
