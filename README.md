@@ -125,21 +125,21 @@ rules:
 
 ## 规则集列表 (Loyalsoldier 源)
 
-| 规则名称 | 规则类型 | 格式 | 订阅路径（main 分支） | 说明 |
+| 规则名称 | 规则类型 | mrs订阅 | list订阅 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| direct | domain | mrs | ruleset/mrs/direct.mrs | 常用直连域名 |
-| cncidr | ipcidr | mrs | ruleset/mrs/cncidr.mrs | 中国大陆 IPv4/IPv6 段 |
-| private | domain | mrs | ruleset/mrs/private.mrs | 私有网络域名 |
-| lancidr | ipcidr | mrs | ruleset/mrs/lancidr.mrs | 局域网 IP 段 |
-| gfw | domain | mrs | ruleset/mrs/gfw.mrs | GFW 域名列表 |
-| proxy | domain | mrs | ruleset/mrs/proxy.mrs | 常用代理域名 |
-| reject | domain | mrs | ruleset/mrs/reject.mrs | 广告及隐私追踪域名 |
-| apple | domain | mrs | ruleset/mrs/apple.mrs | 苹果常用服务域名 |
-| google | domain | mrs | ruleset/mrs/google.mrs | 谷歌服务域名 |
-| icloud | domain | mrs | ruleset/mrs/icloud.mrs | 苹果 iCloud 域名 |
-| tld-not-cn | domain | mrs | ruleset/mrs/tld-not-cn.mrs | 非 .cn 顶级域名 |
-| telegramcidr | ipcidr | mrs | ruleset/mrs/telegramcidr.mrs | Telegram IP 段 |
-| greatfire | domain | mrs | ruleset/mrs/greatfire.mrs | GreatFire 域名列表 |
+| direct | domain | [ruleset/mrs/direct.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/direct.mrs) | [ruleset/list/direct.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list) | 常用直连域名 |
+| cncidr | ipcidr | [ruleset/mrs/cncidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cncidr.mrs) | [ruleset/list/cncidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cncidr.list) | 中国大陆 IPv4/IPv6 段 |
+| private | domain | [ruleset/mrs/private.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/private.mrs) | [ruleset/list/private.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/private.list) | 私有网络域名 |
+| lancidr | ipcidr | [ruleset/mrs/lancidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/lancidr.mrs) | [ruleset/list/lancidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/lancidr.list) | 局域网 IP 段 |
+| gfw | domain | [ruleset/mrs/gfw.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/gfw.mrs) | [ruleset/list/gfw.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/gfw.list) | GFW 域名列表 |
+| proxy | domain | [ruleset/mrs/proxy.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/proxy.mrs) | [ruleset/list/proxy.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/proxy.list) | 常用代理域名 |
+| reject | domain | [ruleset/mrs/reject.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/reject.mrs) | [ruleset/list/reject.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/reject.list) | 广告及隐私追踪域名 |
+| apple | domain | [ruleset/mrs/apple.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/apple.mrs) | [ruleset/list/apple.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/apple.list) | 苹果常用服务域名 |
+| google | domain | [ruleset/mrs/google.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/google.mrs) | [ruleset/list/google.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/google.list) | 谷歌服务域名 |
+| icloud | domain | [ruleset/mrs/icloud.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/icloud.mrs) | [ruleset/list/icloud.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/icloud.list) | 苹果 iCloud 域名 |
+| tld-not-cn | domain | [ruleset/mrs/tld-not-cn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/tld-not-cn.mrs) | [ruleset/list/tld-not-cn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/tld-not-cn.list) | 非 .cn 顶级域名 |
+| telegramcidr | ipcidr | [ruleset/mrs/telegramcidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/telegramcidr.mrs) | [ruleset/list/telegramcidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/telegramcidr.list) | Telegram IP 段 |
+| greatfire | domain | [ruleset/mrs/greatfire.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/greatfire.mrs) | [ruleset/list/greatfire.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/greatfire.list) | GreatFire 域名列表 |
 
 ---
 
