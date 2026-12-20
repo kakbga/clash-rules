@@ -39,7 +39,6 @@ jobs:
 
       - name: Convert rulesets
         run: |
-          chmod +x scripts/build.sh
           ./scripts/build.sh
 
       - name: Publish rulesets to main
