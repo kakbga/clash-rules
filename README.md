@@ -332,7 +332,6 @@ rule-providers:
 由 `scripts/mrs2list.py` 生成的通用 list 顶部带 `#` 注释文件头，以 `direct` 为例：
 
 ```text
-# ============================================================
 # Rule Set      : direct
 # Description   : 常用直连域名
 # Type          : domain
@@ -342,7 +341,6 @@ rule-providers:
 # Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list
 # Updated       : 2026-12-28 08:00:00 +08:00
 # Rule Count    : 108088
-# ============================================================
 
 DOMAIN-SUFFIX,example.com
 ```

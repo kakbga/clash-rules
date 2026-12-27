@@ -113,7 +113,6 @@ def render_list(
     name: str, behavior: str, rules: list[str], updated: str, source: str
 ) -> bytes:
     header = [
-        "# ============================================================",
         f"# Rule Set      : {name}",
         f"# Description   : {ruleset_description(name, behavior)}",
         f"# Type          : {behavior}",
@@ -123,7 +122,6 @@ def render_list(
         f"# Subscribe URL : {LIST_BASE_URL}/{name}.list",
         f"# Updated       : {updated}",
         f"# Rule Count    : {len(rules)}",
-        "# ============================================================",
         "",
     ]
     return ("\n".join(header + rules) + "\n").encode("utf-8")
