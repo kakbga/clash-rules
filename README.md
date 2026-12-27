@@ -29,6 +29,7 @@
 │       ├── adobe.yaml
 │       ├── ai.yaml
 │       ├── direct.yaml
+|       ├── hongguo.yaml
 │       └── steamcn.yaml
 ├── scripts/build.sh             # 下载上游 txt，并把上游和自定义规则编译成 .mrs
 ├── scripts/mrs2list.py          # 用 mihomo 解码 .mrs 并转换为通用 .list
@@ -52,7 +53,9 @@
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
 - `ruleset/mrs/`、`ruleset/list/` 是生成产物，不要手动修改；删除或改名 `custom/` 中的源文件后，下次同步会自动移除对应的旧产物。
 
-域名源文件示例（`adobe`、`ai`、`steamcn` 为独立规则集，`direct.yaml` 会合并进上游 `direct`）：
+`custom/domain/hongguo.yaml` 只包含 `custom/rewrite/hongguo.list` 中 47 条 `HOST-SUFFIX` 的转换结果；4 条 `HOST-KEYWORD` 无法用 `behavior: domain` 表达，仍只保留在原 rewrite list 中，不参与 MRS/list 发布。
+
+域名源文件示例（`adobe`、`ai`、`hongguo`、`steamcn` 为独立规则集，`direct.yaml` 会合并进上游 `direct`）：
 
 ```yaml
 payload:
@@ -139,6 +142,7 @@ rules:
 | adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 屏蔽域名（自定义） |
 | ai | domain | [ai.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/ai.mrs) | [ai.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/ai.list) | AI 合集代理域名（自定义） |
 | steamcn | domain | [steamcn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/steamcn.mrs) | [steamcn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/steamcn.list) | Steam 直连相关域名（自定义） |
+| hongguo | domain | [hongguo.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/hongguo.mrs) | [hongguo.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list) | 红果等 App 广告、埋点、统计域名（自定义，仅 47 条后缀规则） |
 
 ---
 
