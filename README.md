@@ -11,9 +11,9 @@
 
 > 订阅地址是 `main` 分支的 raw 直链，GitHub 侧约有 5 分钟缓存，规则更新不会瞬时生效；若所在网络无法直连 `raw.githubusercontent.com`，需要在客户端为规则集单独指定代理（`rule-providers` 的 `proxy` 字段）。
 
-> `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录。`ruleset/mrs/` 包含上游规则集和可生成 MRS 的自定义规则；`ruleset/list/` 还包含 `custom/list/` 中只发布 list 的规则集。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
+> `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录。`ruleset/mrs/` 包含上游规则集及 `custom/domain`、`custom/ipcidr`、`custom/mrs` 的 MRS；`ruleset/list/` 包含需要生成 list 的 MRS 转换结果，以及 `custom/list/` 中只发布 list 的规则集。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
 
-> 转换链路：`custom/domain|ipcidr/*.yaml` 及 `custom/mrs/*.mrs`（以及上游 `raw/`）→ 编译/合并为 `ruleset/mrs/` → `scripts/mrs2list.py` 解码生成 `ruleset/list/`；`custom/list/*.list` 则原样复制到 `ruleset/list/`。文件名建议使用小写字母、数字和 `-`。与上游 13 个规则集同名的自定义规则会与该上游规则集去重合并；不同名的作为独立规则集发布。
+> 转换链路：`custom/domain|ipcidr/*.yaml`（以及上游 `raw/`）→ 编译为 `ruleset/mrs/` → `scripts/mrs2list.py` 解码生成 `ruleset/list/`。`custom/mrs/*.mrs` 与上游同名时会去重合并并随上游规则集生成 list；与上游不同名时只复制到 `ruleset/mrs/`，不生成 list。`custom/list/*.list` 则原样复制到 `ruleset/list/`。文件名建议使用小写字母、数字和 `-`。
 
 > 如果上游某个规则集暂时为空（`payload` 没有条目），本次同步会跳过它并继续发布上一次成功生成的 MRS/list，不会影响其它规则集的更新。
 
@@ -33,7 +33,7 @@
 │   ├── ipcidr/                  # 自定义 ipcidr 规则源（需要时自行新建）
 │   ├── list/                    # 现成通用 list，原样发布到 ruleset/list
 │   │   └── hongguo.list
-│   ├── mrs/                     # 现成 MRS，发布到 ruleset/mrs 并生成 list
+│   ├── mrs/                     # 现成 MRS：仅发布到 ruleset/mrs（同名上游会合并）
 │   │   └── .gitkeep
 │   └── rewrite/                 # QX rewrite 源，不参与 ruleset 发布
 │       ├── hongguo.list
@@ -59,7 +59,7 @@
 - 没有同名上游规则集时，和之前一样作为独立规则集生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`。
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
 - `custom/list/*.list`：已经写好的通用 list（每行一条规则、不带策略），同步时原样复制到 `ruleset/list/<name>.list`，不生成 MRS，适合 `DOMAIN-KEYWORD` 等 MRS 不支持的规则。文件名不能与已有发布结果重名。
-- `custom/mrs/*.mrs`：预编译好的 MRS。同步时导入为 `ruleset/mrs/<name>.mrs` 并生成同名 list；若 `<name>` 与上游规则集同名会与上游去重合并，否则作为独立规则集发布。不要与 `custom/domain`、`custom/ipcidr` 中的名称重复。
+- `custom/mrs/*.mrs`：预编译好的 MRS。若 `<name>` 与上游规则集同名，会与上游去重合并并随上游规则集生成同名 list；若与上游不同名，只原样复制到 `ruleset/mrs/<name>.mrs`，**不生成对应的 list**。不要与 `custom/domain`、`custom/ipcidr` 中的名称重复。
 - `ruleset/mrs/`、`ruleset/list/` 是生成产物，不要手动修改；删除或改名 `custom/` 中的源文件后，下次同步会自动移除对应的旧产物。
 
 域名源文件示例（`adobe`、`ai`、`steamcn` 为独立规则集，`direct.yaml` 会合并进上游 `direct`）：
@@ -314,10 +314,10 @@ rule-providers:
 
 `ruleset/list/` 下的 `.list` 文件有两类来源：
 
-- `ruleset/mrs/` 中的全部 `.mrs` 转换而来（13 个上游规则集 + `custom/domain`、`custom/ipcidr`、`custom/mrs` 生成的规则集）。
+- 需要生成 list 的 `.mrs` 转换而来：13 个上游规则集、`custom/domain`、`custom/ipcidr` 生成的规则集，以及与上游同名的 `custom/mrs` 合并结果。
 - `custom/list/*.list` 原样发布（如 `hongguo`，包含 `DOMAIN-KEYWORD` 等 MRS 不支持的规则）。
 
-文件使用各客户端通用的 Surge 规则集文本格式：每行一条规则、不含策略。
+仅通过 `custom/mrs` 新增、与上游不同名的独立 MRS 只发布到 `ruleset/mrs/`，不会出现在 `ruleset/list/`。文件使用各客户端通用的 Surge 规则集文本格式：每行一条规则、不含策略。
 
 | 规则集条目 | 通用 list 中的写法 |
 | :--- | :--- |

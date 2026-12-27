@@ -7,12 +7,13 @@ OUT_DIR="out/loyalsoldier"
 CUSTOM_DIR="custom"
 CUSTOM_OUT_DIR="out/custom"
 CUSTOM_MRS_DIR="custom/mrs"
+CUSTOM_MRS_ONLY_OUT_DIR="out/mrs-only"
 SKIPPED_UPSTREAM_FILE="out/skipped-upstream.txt"
 MERGE_DIR="out/merge"
 
 # 每次构建都从空目录开始，避免已删除或改名的规则集残留旧产物
-rm -rf "$OUT_DIR" "$CUSTOM_OUT_DIR" "$MERGE_DIR"
-mkdir -p "$RAW_DIR" "$OUT_DIR" "$CUSTOM_OUT_DIR" "$MERGE_DIR"
+rm -rf "$OUT_DIR" "$CUSTOM_OUT_DIR" "$CUSTOM_MRS_ONLY_OUT_DIR" "$MERGE_DIR"
+mkdir -p "$RAW_DIR" "$OUT_DIR" "$CUSTOM_OUT_DIR" "$CUSTOM_MRS_ONLY_OUT_DIR" "$MERGE_DIR"
 : > "$SKIPPED_UPSTREAM_FILE"
 
 DOMAIN_RULES=("reject" "icloud" "apple" "google" "proxy" "direct" "private" "gfw" "greatfire" "tld-not-cn")
@@ -132,8 +133,8 @@ for src in "$CUSTOM_MRS_DIR"/*.mrs; do
   fi
   upstream="$(upstream_behavior "$name")"
   if [[ -z "$upstream" ]]; then
-    echo "  -> Importing $src -> $name.mrs"
-    cp -f "$src" "$CUSTOM_OUT_DIR/$name.mrs"
+    echo "  -> Importing $src -> $name.mrs (MRS only, no list)"
+    cp -f "$src" "$CUSTOM_MRS_ONLY_OUT_DIR/$name.mrs"
     continue
   fi
   base="$OUT_DIR/$name.mrs"
@@ -151,4 +152,4 @@ done
 shopt -u nullglob
 
 echo "===> Conversion completed successfully."
-ls -lh "$OUT_DIR" "$CUSTOM_OUT_DIR"
+ls -lh "$OUT_DIR" "$CUSTOM_OUT_DIR" "$CUSTOM_MRS_ONLY_OUT_DIR"

@@ -72,9 +72,14 @@ jobs:
             cp -f out/custom/*.mrs ruleset/mrs/
           fi
 
-          # 以刚生成的 ruleset/mrs/ 为准生成全部通用 list
+          # 先根据上游/YAML 自定义/同名合并的 MRS 生成通用 list
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
           cp -f out/list/*.list ruleset/list/
+
+          # custom/mrs 中与上游不同名的独立 MRS 只发布到 ruleset/mrs，不生成 list
+          if compgen -G "out/mrs-only/*.mrs" > /dev/null; then
+            cp -f out/mrs-only/*.mrs ruleset/mrs/
+          fi
 
           # custom/list 是现成的通用 list，原样发布且不能覆盖已有同名输出
           for f in custom/list/*.list; do
