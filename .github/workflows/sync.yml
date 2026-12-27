@@ -41,6 +41,23 @@ jobs:
         run: |
           ./scripts/build.sh
 
+      - name: Preserve skipped upstream rulesets
+        run: |
+          # 上游暂时为空时 build.sh 会跳过该规则集，这里备份上次发布的 MRS 以便继续发布
+          rm -rf out/keep-mrs
+          mkdir -p out/keep-mrs
+          if [[ -f out/skipped-upstream.txt ]]; then
+            while IFS= read -r name; do
+              [[ -n "$name" ]] || continue
+              if [[ -f "ruleset/mrs/$name.mrs" ]]; then
+                cp -f "ruleset/mrs/$name.mrs" "out/keep-mrs/$name.mrs"
+                echo "::warning::Upstream ruleset '$name' is empty; keeping the last published version."
+              else
+                echo "::warning::Upstream ruleset '$name' is empty and has no previously published version; skipping."
+              fi
+            done < out/skipped-upstream.txt
+          fi
+
       - name: Publish rulesets to main
         run: |
           # 上游规则和自定义规则均由本工作流生成，两个发布目录每次整体重建
@@ -49,6 +66,9 @@ jobs:
           cp -f out/loyalsoldier/*.mrs ruleset/mrs/
           if compgen -G "out/custom/*.mrs" > /dev/null; then
             cp -f out/custom/*.mrs ruleset/mrs/
+          fi
+          if compgen -G "out/keep-mrs/*.mrs" > /dev/null; then
+            cp -f out/keep-mrs/*.mrs ruleset/mrs/
           fi
 
           # 以刚生成的 ruleset/mrs/ 为准生成全部通用 list

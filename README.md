@@ -15,6 +15,8 @@
 
 > 转换链路：`custom/<behavior>/*.yaml`（以及上游 `raw/`）→ `mihomo convert-ruleset` 编译为 `.mrs` → `scripts/mrs2list.py` 解码生成通用 `.list`。文件名建议使用小写字母、数字和 `-`，不要与上游 13 个规则集重名。
 
+> 如果上游某个规则集暂时为空（`payload` 没有条目），本次同步会跳过它并继续发布上一次成功生成的 MRS/list，不会影响其它规则集的更新。
+
 ---
 
 ## 目录结构
