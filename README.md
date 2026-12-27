@@ -34,7 +34,6 @@
 │   ├── list/                    # 任意 list 原文件，仅原样复制到 ruleset/list
 │   │   └── hongguo.list
 │   ├── mrs/                     # 任意 MRS 原文件，仅原样复制到 ruleset/mrs
-│   │   └── .gitkeep
 │   └── rewrite/                 # QX rewrite 源，不参与 ruleset 发布
 │       ├── hongguo.list
 │       └── rewrite.snippet
@@ -160,7 +159,7 @@ rules:
 | adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 屏蔽域名（自定义） |
 | ai | domain | [ai.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/ai.mrs) | [ai.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/ai.list) | AI 合集代理域名（自定义） |
 | steamcn | domain | [steamcn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/steamcn.mrs) | [steamcn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/steamcn.list) | Steam 直连相关域名（自定义） |
-| hongguo | quantumultx | — | [hongguo.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list) | 红果等 App 广告、埋点、统计域名（自定义，Quantumult X 格式，仅 list） |
+| hongguo | domain |   | [hongguo.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list) | 红果等 App 广告、埋点、统计域名（自定义） |
 
 ---
 
