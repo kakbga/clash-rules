@@ -76,6 +76,17 @@ jobs:
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
           cp -f out/list/*.list ruleset/list/
 
+          # custom/list 是现成的通用 list，原样发布且不能覆盖已有同名输出
+          for f in custom/list/*.list; do
+            [[ -e "$f" ]] || continue
+            name="$(basename "$f")"
+            if [[ -e "ruleset/list/$name" ]]; then
+              echo "ERROR: custom/list/$name conflicts with an existing ruleset/list/$name." >&2
+              exit 1
+            fi
+            cp -f "$f" "ruleset/list/$name"
+          done
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A ruleset/mrs ruleset/list

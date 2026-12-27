@@ -1,19 +1,19 @@
 # clash-rules-mrs
 
-基于 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) 纯文本规则集，每日定时同步并编译为 **Mihomo (Clash.Meta)** 原生二进制规则集（`.mrs` 格式），同时转换为 **Shadowrocket / Loon / Surge / Quantumult X** 通用 `.list` 规则集。
+基于 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) 纯文本规则集，每日定时同步并编译为 **Mihomo (Clash.Meta)** 原生二进制规则集（`.mrs` 格式），同时转换为 **Shadowrocket / Loon / Surge / Quantumult X** 通用 `.list` 规则集。含 `DOMAIN-KEYWORD` 等 MRS 不支持的规则可以只发布通用 `.list`。
 
 ## 特性
 
 - **二进制编译**：体积缩减 60% ~ 80%，降低内存占用与解析耗时。
-- **通用兼容**：同一份规则同时提供通用 `.list` 格式，Shadowrocket、Loon、Surge 可直接引用，Quantumult X 开启资源解析器后也可使用。
+- **通用兼容**：可编译的规则同时提供 `.mrs` 和通用 `.list` 格式；仅 list 的规则同样可直接引用。Shadowrocket、Loon、Surge 可直接使用，Quantumult X 开启资源解析器后也可使用。
 - **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则，并连同 `custom/` 中的自定义规则一起构建。
-- **结构规范**：上游源码保存在 `raw/<source>/`，自定义规则源保存在 `custom/<behavior>/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
+- **结构规范**：上游源码保存在 `raw/<source>/`，自定义源保存在 `custom/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
 > 订阅地址是 `main` 分支的 raw 直链，GitHub 侧约有 5 分钟缓存，规则更新不会瞬时生效；若所在网络无法直连 `raw.githubusercontent.com`，需要在客户端为规则集单独指定代理（`rule-providers` 的 `proxy` 字段）。
 
-> `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录（13 个上游规则集 + 自定义规则集）。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
+> `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录。`ruleset/mrs/` 包含上游规则集和可生成 MRS 的自定义规则；`ruleset/list/` 还包含 `custom/list/` 中只发布 list 的规则集。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
 
-> 转换链路：`custom/<behavior>/*.yaml`（以及上游 `raw/`）→ `mihomo convert-ruleset` 编译为 `.mrs` → `scripts/mrs2list.py` 解码生成通用 `.list`。文件名建议使用小写字母、数字和 `-`。与上游 13 个规则集同名的自定义规则会自动与该上游规则集去重合并；不同名的仍作为独立规则集发布。
+> 转换链路：`custom/domain|ipcidr/*.yaml` 及 `custom/mrs/*.mrs`（以及上游 `raw/`）→ 编译/合并为 `ruleset/mrs/` → `scripts/mrs2list.py` 解码生成 `ruleset/list/`；`custom/list/*.list` 则原样复制到 `ruleset/list/`。文件名建议使用小写字母、数字和 `-`。与上游 13 个规则集同名的自定义规则会与该上游规则集去重合并；不同名的作为独立规则集发布。
 
 > 如果上游某个规则集暂时为空（`payload` 没有条目），本次同步会跳过它并继续发布上一次成功生成的 MRS/list，不会影响其它规则集的更新。
 
@@ -25,11 +25,19 @@
 .
 ├── .github/workflows/sync.yml   # 每日 08:00 构建，并把产物提交回 main
 ├── custom/
-│   └── domain/                  # 自定义 domain 规则源（手写 YAML，同名会与上游合并）
-│       ├── adobe.yaml
-│       ├── ai.yaml
-│       ├── direct.yaml
-│       └── steamcn.yaml
+│   ├── domain/                  # 自定义 domain 规则源（手写 YAML，同名会与上游合并）
+│   │   ├── adobe.yaml
+│   │   ├── ai.yaml
+│   │   ├── direct.yaml
+│   │   └── steamcn.yaml
+│   ├── ipcidr/                  # 自定义 ipcidr 规则源（需要时自行新建）
+│   ├── list/                    # 现成通用 list，原样发布到 ruleset/list
+│   │   └── hongguo.list
+│   ├── mrs/                     # 现成 MRS，发布到 ruleset/mrs 并生成 list
+│   │   └── .gitkeep
+│   └── rewrite/                 # QX rewrite 源，不参与 ruleset 发布
+│       ├── hongguo.list
+│       └── rewrite.snippet
 ├── scripts/build.sh             # 下载上游 txt，并把上游和自定义规则编译成 .mrs
 ├── scripts/mrs2list.py          # 用 mihomo 解码 .mrs 并转换为通用 .list
 ├── ruleset/
@@ -43,13 +51,15 @@
 
 ## 自定义规则（custom）
 
-自定义规则只需在 `custom/` 下维护 YAML 源文件，同步任务会像处理上游规则一样自动编译并发布：
+自定义规则在 `custom/` 下按类型维护，同步任务会自动处理并发布：
 
 - `custom/domain/*.yaml`：域名规则，对应 `behavior: domain`。
 - `custom/ipcidr/*.yaml`：IP 段规则，对应 `behavior: ipcidr`（需要时自行新建该目录）。
 - 文件名 `<name>.yaml` 即规则集名称。若与上游 13 个规则集之一同名且 behavior 相同，会与该上游规则集**去重合并**，统一生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`，例如 `custom/domain/direct.yaml` 会合并进 `direct`；同名但 behavior 不同会报错。
 - 没有同名上游规则集时，和之前一样作为独立规则集生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`。
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
+- `custom/list/*.list`：已经写好的通用 list（每行一条规则、不带策略），同步时原样复制到 `ruleset/list/<name>.list`，不生成 MRS，适合 `DOMAIN-KEYWORD` 等 MRS 不支持的规则。文件名不能与已有发布结果重名。
+- `custom/mrs/*.mrs`：预编译好的 MRS。同步时导入为 `ruleset/mrs/<name>.mrs` 并生成同名 list；若 `<name>` 与上游规则集同名会与上游去重合并，否则作为独立规则集发布。不要与 `custom/domain`、`custom/ipcidr` 中的名称重复。
 - `ruleset/mrs/`、`ruleset/list/` 是生成产物，不要手动修改；删除或改名 `custom/` 中的源文件后，下次同步会自动移除对应的旧产物。
 
 域名源文件示例（`adobe`、`ai`、`steamcn` 为独立规则集，`direct.yaml` 会合并进上游 `direct`）：
@@ -67,6 +77,15 @@ payload:
   - '1.2.3.0/24'        # 生成 IP-CIDR
   - '2001:db8::/32'     # 生成 IP-CIDR6
 ```
+
+当前 `custom/list/hongguo.list` 是仅发布 list 的规则集，完整保留 47 条 `DOMAIN-SUFFIX` 和 4 条 `DOMAIN-KEYWORD`：
+
+```text
+DOMAIN-KEYWORD,ad-union-sdk
+DOMAIN-SUFFIX,hongguoapp.com
+```
+
+它由 `custom/rewrite/hongguo.list` 转换而来，但 `custom/rewrite/` 本身不参与发布，只作为 QX rewrite 源保留。
 
 ---
 
@@ -139,6 +158,7 @@ rules:
 | adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 屏蔽域名（自定义） |
 | ai | domain | [ai.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/ai.mrs) | [ai.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/ai.list) | AI 合集代理域名（自定义） |
 | steamcn | domain | [steamcn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/steamcn.mrs) | [steamcn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/steamcn.list) | Steam 直连相关域名（自定义） |
+| hongguo | classical | — | [hongguo.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list) | 红果等 App 广告、埋点、统计域名（自定义，仅 list） |
 
 ---
 
@@ -275,11 +295,29 @@ rule-providers:
     interval: 86400
 ```
 
+> `hongguo` 包含 `DOMAIN-KEYWORD` 规则，是仅发布 list 的规则集，没有 `hongguo.mrs`。Mihomo 如需引用，请使用 `behavior: classical`、`format: text`：
+
+```yaml
+rule-providers:
+  hongguo:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list"
+    path: ./ruleset/hongguo.list
+    interval: 86400
+```
+
 ---
 
 ## 通用 list 格式（Shadowrocket / Loon / Surge / Quantumult X）
 
-`ruleset/list/` 下的 `.list` 文件由 `ruleset/mrs/` 中的全部 `.mrs` 转换而来，文件名一一对应（13 个上游规则集 + `adobe`、`ai`、`steamcn` 等自定义规则集）。文件使用各客户端通用的 Surge 规则集文本格式：每行一条规则、不含策略。
+`ruleset/list/` 下的 `.list` 文件有两类来源：
+
+- `ruleset/mrs/` 中的全部 `.mrs` 转换而来（13 个上游规则集 + `custom/domain`、`custom/ipcidr`、`custom/mrs` 生成的规则集）。
+- `custom/list/*.list` 原样发布（如 `hongguo`，包含 `DOMAIN-KEYWORD` 等 MRS 不支持的规则）。
+
+文件使用各客户端通用的 Surge 规则集文本格式：每行一条规则、不含策略。
 
 | 规则集条目 | 通用 list 中的写法 |
 | :--- | :--- |
@@ -287,6 +325,7 @@ rule-providers:
 | `www.example.com`（精确匹配） | `DOMAIN,www.example.com` |
 | `1.2.3.0/24` | `IP-CIDR,1.2.3.0/24` |
 | `2001:db8::/32` | `IP-CIDR6,2001:db8::/32` |
+| 关键词 `ad-union-sdk` | `DOMAIN-KEYWORD,ad-union-sdk` |
 
 订阅地址格式（`main` 分支）：
 
