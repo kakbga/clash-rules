@@ -76,15 +76,27 @@ jobs:
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
           cp -f out/list/*.list ruleset/list/
 
-          # custom/mrs 只把原文件复制到 ruleset/mrs，不解析、不合并、不生成 list
-          if compgen -G "custom/mrs/*.mrs" > /dev/null; then
-            cp -f custom/mrs/*.mrs ruleset/mrs/
-          fi
+          # custom/mrs：只原样复制新文件；ruleset/mrs 中已有同名文件则跳过
+          for src in custom/mrs/*.mrs; do
+            [[ -e "$src" ]] || continue
+            name="$(basename "$src")"
+            if [[ -e "ruleset/mrs/$name" ]]; then
+              echo "  -> SKIP custom/mrs/$name: ruleset/mrs/$name already exists."
+              continue
+            fi
+            cp -f "$src" "ruleset/mrs/$name"
+          done
 
-          # custom/list 只把原文件复制到 ruleset/list，不解析、不转换
-          if compgen -G "custom/list/*.list" > /dev/null; then
-            cp -f custom/list/*.list ruleset/list/
-          fi
+          # custom/list：只原样复制新文件；ruleset/list 中已有同名文件则跳过
+          for src in custom/list/*.list; do
+            [[ -e "$src" ]] || continue
+            name="$(basename "$src")"
+            if [[ -e "ruleset/list/$name" ]]; then
+              echo "  -> SKIP custom/list/$name: ruleset/list/$name already exists."
+              continue
+            fi
+            cp -f "$src" "ruleset/list/$name"
+          done
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
