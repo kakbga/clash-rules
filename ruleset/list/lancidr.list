@@ -1,3 +1,13 @@
+# Rule Set      : lancidr
+# Description   : 局域网 IP 段
+# Type          : ipcidr
+# Format        : Surge-style rule set
+# Repository    : https://github.com/kakbga/clash-rules
+# Source        : https://github.com/Loyalsoldier/clash-rules
+# Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/lancidr.list
+# Updated       : 2026-12-28 03:52:00 +08:00
+# Rule Count    : 28
+
 IP-CIDR,0.0.0.0/8
 IP-CIDR,10.0.0.0/8
 IP-CIDR,100.64.0.0/10

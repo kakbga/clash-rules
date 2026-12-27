@@ -1,3 +1,13 @@
+# Rule Set      : adobe
+# Description   : Adobe 屏蔽域名（自定义）
+# Type          : domain
+# Format        : Surge-style rule set
+# Repository    : https://github.com/kakbga/clash-rules
+# Source        : custom/domain/adobe.yaml
+# Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list
+# Updated       : 2026-12-28 03:52:00 +08:00
+# Rule Count    : 24
+
 DOMAIN-SUFFIX,adobe-dns.com
 DOMAIN-SUFFIX,adobe.com
 DOMAIN-SUFFIX,adobe.de

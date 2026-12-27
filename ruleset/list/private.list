@@ -1,3 +1,13 @@
+# Rule Set      : private
+# Description   : 私有网络域名
+# Type          : domain
+# Format        : Surge-style rule set
+# Repository    : https://github.com/kakbga/clash-rules
+# Source        : https://github.com/Loyalsoldier/clash-rules
+# Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/private.list
+# Updated       : 2026-12-28 03:52:00 +08:00
+# Rule Count    : 132
+
 DOMAIN,asusrouter.com
 DOMAIN,instant.arubanetworks.com
 DOMAIN,local.adguard.org
