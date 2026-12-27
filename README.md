@@ -6,14 +6,14 @@
 
 - **二进制编译**：体积缩减 60% ~ 80%，降低内存占用与解析耗时。
 - **通用兼容**：同一份规则同时提供通用 `.list` 格式，Shadowrocket、Loon、Surge 可直接引用，Quantumult X 开启资源解析器后也可使用。
-- **每日同步**：GitHub Actions 于北京时间每日 07:00（UTC 23:00）自动拉取上游规则，并连同 `custom/` 中的自定义规则一起构建。
+- **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则，并连同 `custom/` 中的自定义规则一起构建。
 - **结构规范**：上游源码保存在 `raw/<source>/`，自定义规则源保存在 `custom/<behavior>/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
 > 订阅地址是 `main` 分支的 raw 直链，GitHub 侧约有 5 分钟缓存，规则更新不会瞬时生效；若所在网络无法直连 `raw.githubusercontent.com`，需要在客户端为规则集单独指定代理（`rule-providers` 的 `proxy` 字段）。
 
 > `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录（13 个上游规则集 + 自定义规则集）。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
 
-> 转换链路：`custom/<behavior>/*.yaml`（以及上游 `raw/`）→ `mihomo convert-ruleset` 编译为 `.mrs` → `scripts/mrs2list.py` 解码生成通用 `.list`。文件名建议使用小写字母、数字和 `-`，不要与上游 13 个规则集重名。
+> 转换链路：`custom/<behavior>/*.yaml`（以及上游 `raw/`）→ `mihomo convert-ruleset` 编译为 `.mrs` → `scripts/mrs2list.py` 解码生成通用 `.list`。文件名建议使用小写字母、数字和 `-`。与上游 13 个规则集同名的自定义规则会自动与该上游规则集去重合并；不同名的仍作为独立规则集发布。
 
 > 如果上游某个规则集暂时为空（`payload` 没有条目），本次同步会跳过它并继续发布上一次成功生成的 MRS/list，不会影响其它规则集的更新。
 
@@ -23,11 +23,12 @@
 
 ```
 .
-├── .github/workflows/sync.yml   # 每日 07:00 构建，并把产物提交回 main
+├── .github/workflows/sync.yml   # 每日 08:00 构建，并把产物提交回 main
 ├── custom/
-│   └── domain/                  # 自定义 domain 规则源（手写 YAML）
+│   └── domain/                  # 自定义 domain 规则源（手写 YAML，同名会与上游合并）
 │       ├── adobe.yaml
 │       ├── ai.yaml
+│       ├── direct.yaml
 │       └── steamcn.yaml
 ├── scripts/build.sh             # 下载上游 txt，并把上游和自定义规则编译成 .mrs
 ├── scripts/mrs2list.py          # 用 mihomo 解码 .mrs 并转换为通用 .list
@@ -46,11 +47,12 @@
 
 - `custom/domain/*.yaml`：域名规则，对应 `behavior: domain`。
 - `custom/ipcidr/*.yaml`：IP 段规则，对应 `behavior: ipcidr`（需要时自行新建该目录）。
-- 文件名 `<name>.yaml` 即规则集名称，会生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`；不要与上游 13 个规则集重名。
+- 文件名 `<name>.yaml` 即规则集名称。若与上游 13 个规则集之一同名且 behavior 相同，会与该上游规则集**去重合并**，统一生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`，例如 `custom/domain/direct.yaml` 会合并进 `direct`；同名但 behavior 不同会报错。
+- 没有同名上游规则集时，和之前一样作为独立规则集生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`。
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
 - `ruleset/mrs/`、`ruleset/list/` 是生成产物，不要手动修改；删除或改名 `custom/` 中的源文件后，下次同步会自动移除对应的旧产物。
 
-域名源文件示例（当前 `adobe`、`ai`、`steamcn` 均属于此类）：
+域名源文件示例（`adobe`、`ai`、`steamcn` 为独立规则集，`direct.yaml` 会合并进上游 `direct`）：
 
 ```yaml
 payload:
