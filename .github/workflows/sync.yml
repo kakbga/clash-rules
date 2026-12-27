@@ -67,30 +67,24 @@ jobs:
           if compgen -G "out/keep-mrs/*.mrs" > /dev/null; then
             cp -f out/keep-mrs/*.mrs ruleset/mrs/
           fi
-          # custom 放在 keep 之后，确保与同名上游合并后的结果覆盖旧的上游保底版本
+          # YAML custom（含与同名上游的合并结果）放在 keep 之后，覆盖旧的上游保底版本
           if compgen -G "out/custom/*.mrs" > /dev/null; then
             cp -f out/custom/*.mrs ruleset/mrs/
           fi
 
-          # 先根据上游/YAML 自定义/同名合并的 MRS 生成通用 list
+          # 先生成上游和 custom/domain|ipcidr 对应的 ruleset/list
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
           cp -f out/list/*.list ruleset/list/
 
-          # custom/mrs 中与上游不同名的独立 MRS 只发布到 ruleset/mrs，不生成 list
-          if compgen -G "out/mrs-only/*.mrs" > /dev/null; then
-            cp -f out/mrs-only/*.mrs ruleset/mrs/
+          # custom/mrs 只把原文件复制到 ruleset/mrs，不解析、不合并、不生成 list
+          if compgen -G "custom/mrs/*.mrs" > /dev/null; then
+            cp -f custom/mrs/*.mrs ruleset/mrs/
           fi
 
-          # custom/list 是现成的通用 list，原样发布且不能覆盖已有同名输出
-          for f in custom/list/*.list; do
-            [[ -e "$f" ]] || continue
-            name="$(basename "$f")"
-            if [[ -e "ruleset/list/$name" ]]; then
-              echo "ERROR: custom/list/$name conflicts with an existing ruleset/list/$name." >&2
-              exit 1
-            fi
-            cp -f "$f" "ruleset/list/$name"
-          done
+          # custom/list 只把原文件复制到 ruleset/list，不解析、不转换
+          if compgen -G "custom/list/*.list" > /dev/null; then
+            cp -f custom/list/*.list ruleset/list/
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

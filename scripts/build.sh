@@ -6,14 +6,12 @@ RAW_DIR="raw/loyalsoldier"
 OUT_DIR="out/loyalsoldier"
 CUSTOM_DIR="custom"
 CUSTOM_OUT_DIR="out/custom"
-CUSTOM_MRS_DIR="custom/mrs"
-CUSTOM_MRS_ONLY_OUT_DIR="out/mrs-only"
 SKIPPED_UPSTREAM_FILE="out/skipped-upstream.txt"
 MERGE_DIR="out/merge"
 
 # 每次构建都从空目录开始，避免已删除或改名的规则集残留旧产物
-rm -rf "$OUT_DIR" "$CUSTOM_OUT_DIR" "$CUSTOM_MRS_ONLY_OUT_DIR" "$MERGE_DIR"
-mkdir -p "$RAW_DIR" "$OUT_DIR" "$CUSTOM_OUT_DIR" "$CUSTOM_MRS_ONLY_OUT_DIR" "$MERGE_DIR"
+rm -rf "$OUT_DIR" "$CUSTOM_OUT_DIR" "$MERGE_DIR"
+mkdir -p "$RAW_DIR" "$OUT_DIR" "$CUSTOM_OUT_DIR" "$MERGE_DIR"
 : > "$SKIPPED_UPSTREAM_FILE"
 
 DOMAIN_RULES=("reject" "icloud" "apple" "google" "proxy" "direct" "private" "gfw" "greatfire" "tld-not-cn")
@@ -23,7 +21,7 @@ has_payload_entries() {
   grep -qE '^[[:space:]]*-[[:space:]]+' "$1"
 }
 
-echo "===> [1/4] Converting domain rulesets to .mrs (loyalsoldier)..."
+echo "===> [1/3] Converting domain rulesets to .mrs (loyalsoldier)..."
 for name in "${DOMAIN_RULES[@]}"; do
   curl -fsSL --retry 3 --retry-delay 2 "$BASE_URL/$name.txt" -o "$RAW_DIR/$name.txt"
   if ! has_payload_entries "$RAW_DIR/$name.txt"; then
@@ -35,7 +33,7 @@ for name in "${DOMAIN_RULES[@]}"; do
   mihomo convert-ruleset domain yaml "$RAW_DIR/$name.txt" "$OUT_DIR/$name.mrs"
 done
 
-echo "===> [2/4] Converting ipcidr rulesets to .mrs (loyalsoldier)..."
+echo "===> [2/3] Converting ipcidr rulesets to .mrs (loyalsoldier)..."
 for name in "${IPCIDR_RULES[@]}"; do
   curl -fsSL --retry 3 --retry-delay 2 "$BASE_URL/$name.txt" -o "$RAW_DIR/$name.txt"
   if ! has_payload_entries "$RAW_DIR/$name.txt"; then
@@ -47,7 +45,7 @@ for name in "${IPCIDR_RULES[@]}"; do
   mihomo convert-ruleset ipcidr yaml "$RAW_DIR/$name.txt" "$OUT_DIR/$name.mrs"
 done
 
-echo "===> [3/4] Converting custom rulesets to .mrs (custom/<behavior>/*.yaml)..."
+echo "===> [3/3] Converting custom rulesets to .mrs (custom/<behavior>/*.yaml)..."
 shopt -s nullglob
 
 upstream_behavior() {
@@ -123,33 +121,7 @@ convert_custom() {
 }
 convert_custom domain "$CUSTOM_DIR"/domain/*.yaml
 convert_custom ipcidr "$CUSTOM_DIR"/ipcidr/*.yaml
-
-echo "===> [4/4] Importing precompiled custom MRS files (custom/mrs/*.mrs)..."
-for src in "$CUSTOM_MRS_DIR"/*.mrs; do
-  name="$(basename "$src" .mrs)"
-  if [[ -e "$CUSTOM_OUT_DIR/$name.mrs" ]]; then
-    echo "ERROR: duplicate custom ruleset name '$name'." >&2
-    exit 1
-  fi
-  upstream="$(upstream_behavior "$name")"
-  if [[ -z "$upstream" ]]; then
-    echo "  -> Importing $src -> $name.mrs (MRS only, no list)"
-    cp -f "$src" "$CUSTOM_MRS_ONLY_OUT_DIR/$name.mrs"
-    continue
-  fi
-  base="$OUT_DIR/$name.mrs"
-  if [[ ! -f "$base" ]]; then
-    base="ruleset/mrs/$name.mrs"
-  fi
-  if [[ ! -f "$base" ]]; then
-    echo "  -> WARNING: no upstream or published '$name.mrs' to merge; importing custom MRS '$name' as-is."
-    cp -f "$src" "$CUSTOM_OUT_DIR/$name.mrs"
-    continue
-  fi
-  echo "  -> Merging custom MRS '$src' with upstream '$base' (deduplicating)"
-  merge_mrs "$upstream" "$base" "$src" "$CUSTOM_OUT_DIR/$name.mrs" "$MERGE_DIR/$name"
-done
 shopt -u nullglob
 
 echo "===> Conversion completed successfully."
-ls -lh "$OUT_DIR" "$CUSTOM_OUT_DIR" "$CUSTOM_MRS_ONLY_OUT_DIR"
+ls -lh "$OUT_DIR" "$CUSTOM_OUT_DIR"
