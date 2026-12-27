@@ -7,6 +7,7 @@
 - **二进制编译**：体积缩减 60% ~ 80%，降低内存占用与解析耗时。
 - **通用兼容**：可编译的规则同时提供 `.mrs` 和通用 `.list`，Shadowrocket、Loon、Surge 可直接使用，Quantumult X 开启资源解析器后也可使用；`custom/list/` 还支持原样发布客户端专用格式。
 - **精确排除**：`custom/exclude/<name>.list` 可在合并后、发布前从对应生成规则集中精确删除指定规则，MRS 和 list 同步生效。
+- **文件头信息**：`mrs2list.py` 生成的通用 list 顶部包含规则集名称、说明、类型、仓库/订阅地址、更新时间及最终规则条数。
 - **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则，并处理 `custom/` 中的自定义规则。
 - **结构规范**：上游源码保存在 `raw/<source>/`，自定义源保存在 `custom/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
@@ -327,6 +328,28 @@ rule-providers:
 - `custom/list/*.list` 原样复制而来，不要求通用格式（当前 `hongguo` 为 Quantumult X 的 `HOST-SUFFIX` / `HOST-KEYWORD` 格式）。
 
 `custom/mrs/` 完全不参与 list 生成，只把 `ruleset/mrs/` 中尚不存在同名文件的原文件复制过去，同名则跳过。由 `.mrs` 生成的 list 使用各客户端通用的 Surge 规则集文本：每行一条规则、不含策略。
+
+由 `scripts/mrs2list.py` 生成的通用 list 顶部带 `#` 注释文件头，以 `direct` 为例：
+
+```text
+# ============================================================
+# Rule Set      : direct
+# Description   : 常用直连域名
+# Type          : domain
+# Format        : Surge-style rule set
+# Repository    : https://github.com/kakbga/clash-rules
+# Source        : https://github.com/Loyalsoldier/clash-rules
+# Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list
+# Updated       : 2026-12-28 08:00:00 +08:00
+# Rule Count    : 108088
+# ============================================================
+
+DOMAIN-SUFFIX,example.com
+```
+
+- `Rule Count` 只统计实际规则行，是合并、精确排除之后的最终条数。
+- `Updated` 使用北京时间；只有规则内容发生变化或首次生成文件头时才更新时间，内容未变时沿用上一次发布的 `Updated`。
+- `custom/list/*.list` 是原样复制通道，不会被 `mrs2list.py` 改写，也不会自动添加这个文件头。
 
 | 规则集条目 | 通用 list 中的写法 |
 | :--- | :--- |

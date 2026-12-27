@@ -22,10 +22,12 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -45,6 +47,86 @@ DOMAIN_RULES = frozenset(
     }
 )
 IPCIDR_RULES = frozenset({"telegramcidr", "cncidr", "lancidr"})
+
+REPOSITORY_URL = "https://github.com/kakbga/clash-rules"
+LIST_BASE_URL = (
+    "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list"
+)
+UPSTREAM_URL = "https://github.com/Loyalsoldier/clash-rules"
+BEIJING_TZ = timezone(timedelta(hours=8))
+UPDATED_RE = re.compile(r"^#\s*Updated\s*:\s*(.+?)\s*$")
+
+RULESET_DESCRIPTIONS = {
+    "direct": "常用直连域名",
+    "cncidr": "中国大陆 IPv4/IPv6 段",
+    "private": "私有网络域名",
+    "lancidr": "局域网 IP 段",
+    "gfw": "GFW 域名列表",
+    "proxy": "常用代理域名",
+    "reject": "广告及隐私追踪域名",
+    "apple": "中国大陆可直连的域名",
+    "google": "谷歌服务域名",
+    "icloud": "苹果直连iCloud域名",
+    "tld-not-cn": "非 .cn 顶级域名",
+    "telegramcidr": "Telegram IP 段",
+    "greatfire": "GreatFire 域名列表",
+    "adobe": "Adobe 屏蔽域名（自定义）",
+    "ai": "AI 合集代理域名（自定义）",
+    "steamcn": "Steam 直连相关域名（自定义）",
+}
+
+
+def now_beijing() -> str:
+    return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S +08:00")
+
+
+def read_previous_list(path: Path) -> tuple[list[str] | None, str | None]:
+    """Return previous rule lines and Updated value from a published list."""
+    if not path.is_file():
+        return None, None
+    rules: list[str] = []
+    updated: str | None = None
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            match = UPDATED_RE.match(line)
+            if match:
+                updated = match.group(1).strip()
+            continue
+        rules.append(line)
+    return rules, updated
+
+
+def ruleset_description(name: str, behavior: str) -> str:
+    return RULESET_DESCRIPTIONS.get(name, f"自定义 {behavior} 规则集")
+
+
+def ruleset_source(name: str, behavior: str) -> str:
+    if name in DOMAIN_RULES or name in IPCIDR_RULES:
+        return UPSTREAM_URL
+    return f"custom/{behavior}/{name}.yaml"
+
+
+def render_list(
+    name: str, behavior: str, rules: list[str], updated: str, source: str
+) -> bytes:
+    header = [
+        "# ============================================================",
+        f"# Rule Set      : {name}",
+        f"# Description   : {ruleset_description(name, behavior)}",
+        f"# Type          : {behavior}",
+        "# Format        : Surge-style rule set",
+        f"# Repository    : {REPOSITORY_URL}",
+        f"# Source        : {source}",
+        f"# Subscribe URL : {LIST_BASE_URL}/{name}.list",
+        f"# Updated       : {updated}",
+        f"# Rule Count    : {len(rules)}",
+        "# ============================================================",
+        "",
+    ]
+    return ("\n".join(header + rules) + "\n").encode("utf-8")
 
 
 def run_decoder(mihomo: str, behavior: str, source: Path, target: Path) -> str | None:
@@ -157,6 +239,15 @@ def main() -> int:
         help="directory for generated .list files (default: out/list)",
     )
     parser.add_argument(
+        "--previous-dir",
+        type=Path,
+        help="directory of previously published .list files (preserves Updated when rules are unchanged)",
+    )
+    parser.add_argument(
+        "--updated",
+        help="timestamp to use for new/changed lists (default: current Beijing time)",
+    )
+    parser.add_argument(
         "--mihomo",
         help="path to the mihomo executable (default: $MIHOMO or mihomo on PATH)",
     )
@@ -166,6 +257,18 @@ def main() -> int:
     sources = sorted(args.input.glob("*.mrs"))
     if not sources:
         print(f"No .mrs files found in {args.input}", file=sys.stderr)
+        return 1
+
+    previous_lists: dict[str, tuple[list[str] | None, str | None]] = {}
+    if args.previous_dir:
+        for source in sources:
+            previous_lists[source.stem] = read_previous_list(
+                args.previous_dir / f"{source.stem}.list"
+            )
+
+    timestamp_now = args.updated.strip() if args.updated else now_beijing()
+    if not timestamp_now:
+        print("--updated must not be empty", file=sys.stderr)
         return 1
 
     args.output.mkdir(parents=True, exist_ok=True)
@@ -179,9 +282,26 @@ def main() -> int:
             rules = to_list_rules(behavior, entries)
             if not rules:
                 raise ValueError(f"{source} contains no rules")
+
+            previous_rules, previous_updated = previous_lists.get(
+                source.stem, (None, None)
+            )
+            if previous_rules == rules:
+                updated = previous_updated or timestamp_now
+                state = "unchanged" if previous_updated else "header initialized"
+            else:
+                updated = timestamp_now
+                state = "changed" if previous_rules is not None else "new"
+
             target = args.output / f"{source.stem}.list"
-            target.write_bytes(("\n".join(rules) + "\n").encode("utf-8"))
-            print(f"{source.name} -> {target} ({behavior}, {len(rules)} rules)")
+            source_label = ruleset_source(source.stem, behavior)
+            target.write_bytes(
+                render_list(source.stem, behavior, rules, updated, source_label)
+            )
+            print(
+                f"{source.name} -> {target} "
+                f"({behavior}, {len(rules)} rules, {state}, Updated: {updated})"
+            )
 
     print(f"Generated {len(sources)} universal list files in {args.output}")
     return 0

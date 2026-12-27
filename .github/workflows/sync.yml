@@ -61,6 +61,13 @@ jobs:
       - name: Publish rulesets to main
         run: |
           # 两个发布目录每次整体重建：先放上游与 YAML 自定义的生成/合并结果，再复制 custom 下的原文件
+          # 清空前保存上一次发布的 list，供 mrs2list.py 在规则未变时继承 Updated 时间
+          rm -rf out/previous-list
+          mkdir -p out/previous-list
+          if compgen -G "ruleset/list/*.list" > /dev/null; then
+            cp -f ruleset/list/*.list out/previous-list/
+          fi
+
           mkdir -p ruleset/mrs ruleset/list
           rm -f ruleset/mrs/*.mrs ruleset/list/*.list
           cp -f out/loyalsoldier/*.mrs ruleset/mrs/
@@ -76,7 +83,7 @@ jobs:
           python3 scripts/apply_excludes.py --mrs-dir ruleset/mrs --exclude-dir custom/exclude
 
           # 先生成上游和 custom/domain|ipcidr 对应的 ruleset/list
-          python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
+          python3 scripts/mrs2list.py --input ruleset/mrs --output out/list --previous-dir out/previous-list
           cp -f out/list/*.list ruleset/list/
 
           # custom/mrs：只原样复制新文件；ruleset/mrs 中已有同名文件则跳过
