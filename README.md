@@ -1,12 +1,12 @@
 # clash-rules-mrs
 
-基于 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) 纯文本规则集，每日定时同步并编译为 **Mihomo (Clash.Meta)** 原生二进制规则集（`.mrs` 格式），同时转换为 **Shadowrocket / Loon / Surge / Quantumult X** 通用 `.list` 规则集。含 `DOMAIN-KEYWORD` 等 MRS 不支持的规则可以只发布通用 `.list`。
+基于 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) 纯文本规则集，每日定时同步并编译为 **Mihomo (Clash.Meta)** 原生二进制规则集（`.mrs` 格式），同时由 `.mrs` 转换为 **Shadowrocket / Loon / Surge / Quantumult X** 通用 `.list` 规则集。`custom/list/` 中还可以原样发布其他格式的 list（如 Quantumult X 格式）。
 
 ## 特性
 
 - **二进制编译**：体积缩减 60% ~ 80%，降低内存占用与解析耗时。
-- **通用兼容**：可编译的规则同时提供 `.mrs` 和通用 `.list` 格式；仅 list 的规则同样可直接引用。Shadowrocket、Loon、Surge 可直接使用，Quantumult X 开启资源解析器后也可使用。
-- **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则，并连同 `custom/` 中的自定义规则一起构建。
+- **通用兼容**：可编译的规则同时提供 `.mrs` 和通用 `.list`，Shadowrocket、Loon、Surge 可直接使用，Quantumult X 开启资源解析器后也可使用；`custom/list/` 还支持原样发布客户端专用格式。
+- **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则，并处理 `custom/` 中的自定义规则。
 - **结构规范**：上游源码保存在 `raw/<source>/`，自定义源保存在 `custom/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
 > 订阅地址是 `main` 分支的 raw 直链，GitHub 侧约有 5 分钟缓存，规则更新不会瞬时生效；若所在网络无法直连 `raw.githubusercontent.com`，需要在客户端为规则集单独指定代理（`rule-providers` 的 `proxy` 字段）。
@@ -80,14 +80,14 @@ payload:
   - '2001:db8::/32'     # 生成 IP-CIDR6
 ```
 
-当前 `custom/list/hongguo.list` 是仅发布 list 的规则集，完整保留 47 条 `DOMAIN-SUFFIX` 和 4 条 `DOMAIN-KEYWORD`：
+当前 `custom/list/hongguo.list` 是仅发布 list 的 **Quantumult X 格式**规则集，包含 47 条 `HOST-SUFFIX` 和 4 条 `HOST-KEYWORD`：
 
 ```text
-DOMAIN-KEYWORD,ad-union-sdk
-DOMAIN-SUFFIX,hongguoapp.com
+HOST-KEYWORD, ad-union-sdk
+HOST-SUFFIX, hongguoapp.com
 ```
 
-它由 `custom/rewrite/hongguo.list` 转换而来，但 `custom/rewrite/` 本身不参与发布，只作为 QX rewrite 源保留。
+同步时会原样复制到 `ruleset/list/hongguo.list`，不做格式转换。它是 Quantumult X 专用格式，不是 Surge/Mihomo 通用 list；`custom/rewrite/` 本身不参与发布，只作为 QX rewrite 源保留。
 
 ---
 
@@ -160,7 +160,7 @@ rules:
 | adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 屏蔽域名（自定义） |
 | ai | domain | [ai.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/ai.mrs) | [ai.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/ai.list) | AI 合集代理域名（自定义） |
 | steamcn | domain | [steamcn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/steamcn.mrs) | [steamcn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/steamcn.list) | Steam 直连相关域名（自定义） |
-| hongguo | classical | — | [hongguo.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list) | 红果等 App 广告、埋点、统计域名（自定义，仅 list） |
+| hongguo | quantumultx | — | [hongguo.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list) | 红果等 App 广告、埋点、统计域名（自定义，Quantumult X 格式，仅 list） |
 
 ---
 
@@ -297,18 +297,7 @@ rule-providers:
     interval: 86400
 ```
 
-> `hongguo` 包含 `DOMAIN-KEYWORD` 规则，是仅发布 list 的规则集，没有 `hongguo.mrs`。Mihomo 如需引用，请使用 `behavior: classical`、`format: text`：
-
-```yaml
-rule-providers:
-  hongguo:
-    type: http
-    behavior: classical
-    format: text
-    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list"
-    path: ./ruleset/hongguo.list
-    interval: 86400
-```
+> `hongguo` 是 Quantumult X 格式（`HOST-SUFFIX` / `HOST-KEYWORD`）的规则集，仅发布到 `ruleset/list/hongguo.list`，没有 `hongguo.mrs`。它不是 Surge/Mihomo 通用 list，不能作为普通 `RULE-SET` 或 Mihomo `classical` 规则集引用。
 
 ---
 
@@ -317,9 +306,9 @@ rule-providers:
 `ruleset/list/` 下的 `.list` 文件有两类来源：
 
 - 由 13 个上游规则集及 `custom/domain`、`custom/ipcidr` 生成的 `.mrs` 转换而来，这部分使用如下通用格式。
-- `custom/list/*.list` 原样复制而来，不要求通用格式（当前 `hongguo` 使用通用格式，包含 `DOMAIN-KEYWORD` 等 MRS 不支持的规则）。
+- `custom/list/*.list` 原样复制而来，不要求通用格式（当前 `hongguo` 为 Quantumult X 的 `HOST-SUFFIX` / `HOST-KEYWORD` 格式）。
 
-`custom/mrs/` 完全不参与 list 生成，只把 `ruleset/mrs/` 中尚不存在同名文件的原文件复制过去，同名则跳过。通用格式为各客户端通用的 Surge 规则集文本：每行一条规则、不含策略。
+`custom/mrs/` 完全不参与 list 生成，只把 `ruleset/mrs/` 中尚不存在同名文件的原文件复制过去，同名则跳过。由 `.mrs` 生成的 list 使用各客户端通用的 Surge 规则集文本：每行一条规则、不含策略。
 
 | 规则集条目 | 通用 list 中的写法 |
 | :--- | :--- |
@@ -327,7 +316,6 @@ rule-providers:
 | `www.example.com`（精确匹配） | `DOMAIN,www.example.com` |
 | `1.2.3.0/24` | `IP-CIDR,1.2.3.0/24` |
 | `2001:db8::/32` | `IP-CIDR6,2001:db8::/32` |
-| 关键词 `ad-union-sdk` | `DOMAIN-KEYWORD,ad-union-sdk` |
 
 订阅地址格式（`main` 分支）：
 
