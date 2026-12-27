@@ -34,7 +34,7 @@
 │   │   └── steamcn.yaml
 │   ├── exclude/                 # 精确排除清单：从同名生成规则集中删除列出的规则行
 │   │   └── direct.list
-│   ├── ipcidr/                  # 自定义 ipcidr 规则源（需要时自行新建）
+│   ├── ipcidr/                  # 自定义 ipcidr 规则源（手写 YAML，同名会与上游合并）
 │   ├── list/                    # 任意 list 原文件，仅原样复制到 ruleset/list
 │   │   └── hongguo.list
 │   └── mrs/                     # 任意 MRS 原文件，仅原样复制到 ruleset/mrs
