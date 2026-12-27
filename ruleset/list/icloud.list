@@ -1,5 +1,5 @@
 # Rule Set      : icloud
-# Description   : 苹果直连iCloud域名
+# Description   : iCloud 可直连域名
 # Type          : domain
 # Format        : Surge-style rule set
 # Repository    : https://github.com/kakbga/clash-rules

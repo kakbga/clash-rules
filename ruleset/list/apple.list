@@ -1,5 +1,5 @@
 # Rule Set      : apple
-# Description   : 中国大陆可直连的域名
+# Description   : Apple 可直连的域名
 # Type          : domain
 # Format        : Surge-style rule set
 # Repository    : https://github.com/kakbga/clash-rules
