@@ -72,6 +72,9 @@ jobs:
             cp -f out/custom/*.mrs ruleset/mrs/
           fi
 
+          # 在生成 list 之前，对 MRS 主流程的结果应用 custom/exclude/<name>.list 精确排除
+          python3 scripts/apply_excludes.py --mrs-dir ruleset/mrs --exclude-dir custom/exclude
+
           # 先生成上游和 custom/domain|ipcidr 对应的 ruleset/list
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list
           cp -f out/list/*.list ruleset/list/

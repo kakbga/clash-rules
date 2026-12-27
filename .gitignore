@@ -7,6 +7,10 @@
 /mihomo.exe
 /mihomo.zip
 
+# Python 字节码缓存
+__pycache__/
+*.pyc
+
 # 系统 / 编辑器
 /config/
 .DS_Store

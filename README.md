@@ -6,6 +6,7 @@
 
 - **二进制编译**：体积缩减 60% ~ 80%，降低内存占用与解析耗时。
 - **通用兼容**：可编译的规则同时提供 `.mrs` 和通用 `.list`，Shadowrocket、Loon、Surge 可直接使用，Quantumult X 开启资源解析器后也可使用；`custom/list/` 还支持原样发布客户端专用格式。
+- **精确排除**：`custom/exclude/<name>.list` 可在合并后、发布前从对应生成规则集中精确删除指定规则，MRS 和 list 同步生效。
 - **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则，并处理 `custom/` 中的自定义规则。
 - **结构规范**：上游源码保存在 `raw/<source>/`，自定义源保存在 `custom/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
@@ -13,7 +14,7 @@
 
 > `ruleset/mrs/` 和 `ruleset/list/` 均由同步任务自动生成：每次运行都会重建这两个目录。`ruleset/mrs/` 包含上游/YAML 自定义的编译结果，以及 `custom/mrs/` 中不重名的新增原文件；`ruleset/list/` 包含上述编译结果的转换结果，以及 `custom/list/` 中不重名的新增原文件。请勿手动修改这两个目录，自定义规则请修改 `custom/` 中的源文件。
 
-> 转换链路：`custom/domain|ipcidr/*.yaml`（以及上游 `raw/`）→ 编译为 `ruleset/mrs/` → `scripts/mrs2list.py` 解码生成 `ruleset/list/`。`custom/mrs/*.mrs` 只原样复制到 `ruleset/mrs/`，`custom/list/*.list` 只原样复制到 `ruleset/list/`；这两个目录不解析、不转换、不合并，也不生成另一种格式。如果目标目录已有同名文件则直接跳过，不复制也不覆盖。文件名建议使用小写字母、数字和 `-`。
+> 转换链路：`custom/domain|ipcidr/*.yaml`（以及上游 `raw/`）→ 编译并合并为 `ruleset/mrs/` → 按 `custom/exclude/<name>.list` 精确排除规则 → `scripts/mrs2list.py` 解码生成 `ruleset/list/`。`custom/mrs/*.mrs` 只原样复制到 `ruleset/mrs/`，`custom/list/*.list` 只原样复制到 `ruleset/list/`；这两个目录不解析、不转换、不合并、不参与排除，也不生成另一种格式。如果目标目录已有同名文件则直接跳过，不复制也不覆盖。文件名建议使用小写字母、数字和 `-`。
 
 > 如果上游某个规则集暂时为空（`payload` 没有条目），本次同步会跳过它并继续发布上一次成功生成的 MRS/list，不会影响其它规则集的更新。
 
@@ -30,15 +31,15 @@
 │   │   ├── ai.yaml
 │   │   ├── direct.yaml
 │   │   └── steamcn.yaml
+│   ├── exclude/                 # 精确排除清单：从同名生成规则集中删除列出的规则行
+│   │   └── direct.list
 │   ├── ipcidr/                  # 自定义 ipcidr 规则源（需要时自行新建）
 │   ├── list/                    # 任意 list 原文件，仅原样复制到 ruleset/list
 │   │   └── hongguo.list
-│   ├── mrs/                     # 任意 MRS 原文件，仅原样复制到 ruleset/mrs
-│   └── rewrite/                 # QX rewrite 源，不参与 ruleset 发布
-│       ├── hongguo.list
-│       └── rewrite.snippet
+│   └── mrs/                     # 任意 MRS 原文件，仅原样复制到 ruleset/mrs
 ├── scripts/build.sh             # 下载上游 txt，并把上游和 custom/domain|ipcidr 的 YAML 编译成 .mrs
 ├── scripts/mrs2list.py          # 用 mihomo 解码 .mrs 并转换为通用 .list
+├── scripts/apply_excludes.py    # 应用 custom/exclude 精确排除并重建 MRS
 ├── ruleset/
 │   ├── mrs/                     # Mihomo (Clash.Meta) 二进制规则集 (.mrs 格式)
 │   └── list/                    # Shadowrocket/Loon/Surge/Quantumult X通用 .list 规则集
@@ -59,6 +60,7 @@
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
 - `custom/list/*.list`：若 `ruleset/list/` 中不存在同名文件，则把原文件原样复制为 `ruleset/list/<name>.list`；若已存在同名文件则直接跳过，不复制、不覆盖。不解析、不转换、不生成 MRS，内容不要求是通用格式。
 - `custom/mrs/*.mrs`：若 `ruleset/mrs/` 中不存在同名文件，则把原文件原样复制为 `ruleset/mrs/<name>.mrs`；若已存在同名文件（包括上游或 YAML 自定义生成的规则集）则直接跳过，不复制、不覆盖、不合并。不解析、不校验、**不生成对应的 list**。
+- `custom/exclude/<name>.list`：排除清单，在编译/合并完成后、生成 list 之前，从 `ruleset/mrs/<name>.mrs` 中精确删除清单列出的规则，再重新生成 list；MRS 和 list 会同步生效。
 - `ruleset/mrs/`、`ruleset/list/` 是生成产物，不要手动修改；删除或改名 `custom/` 中的源文件后，下次同步会自动移除对应的旧产物。
 
 域名源文件示例（`adobe`、`ai`、`steamcn` 为独立规则集，`direct.yaml` 会合并进上游 `direct`）：
@@ -86,7 +88,24 @@ HOST-KEYWORD, ad-union-sdk
 HOST-SUFFIX, hongguoapp.com
 ```
 
-同步时会原样复制到 `ruleset/list/hongguo.list`，不做格式转换。它是 Quantumult X 专用格式，不是 Surge/Mihomo 通用 list；`custom/rewrite/` 本身不参与发布，只作为 QX rewrite 源保留。
+同步时会原样复制到 `ruleset/list/hongguo.list`，不做格式转换。它是 Quantumult X 专用格式，不是 Surge/Mihomo 通用 list。
+
+### 排除规则（custom/exclude）
+
+`custom/exclude/<name>.list` 只从 MRS 主流程生成的同名规则集中删除规则，不影响 `custom/list`、`custom/mrs` 的纯复制通道，也不会修改 `custom/domain`、`custom/ipcidr` 的源文件。
+
+```text
+# 空行和 # 开头的整行注释会被忽略
+DOMAIN-SUFFIX,zijieapi.com
+DOMAIN,ads3-normal-hl.zijieapi.com
+IP-CIDR,203.0.113.0/24
+IP-CIDR6,2001:db8::/32
+```
+
+- 规则行按最终通用 list 的写法精确匹配（允许类型大写及逗号前后空格）；支持 `DOMAIN`、`DOMAIN-SUFFIX`、`IP-CIDR`、`IP-CIDR6`。
+- 排除发生在 YAML 自定义合并之后、`mrs2list.py` 之前，过滤后的 MRS 会重新编码，再由它生成 list。
+- `custom/exclude/direct.list` 对应 `ruleset/mrs/direct.mrs`；如果目标规则集不存在会报错，因为纯 list/MRS 复制通道不参与排除。
+- 没有匹配到的排除行会打印 warning；如果规则全被排除导致规则集为空，会直接报错。删除排除文件后，之后同步不会再排除这些规则。
 
 ---
 
