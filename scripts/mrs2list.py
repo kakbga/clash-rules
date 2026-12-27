@@ -11,9 +11,10 @@ The generated files use the Surge rule-set syntax without a policy:
 Shadowrocket, Loon and Surge can use these lists directly as RULE-SET files.
 Quantumult X can use them after its resource parser is enabled.
 
-For list generation, the input is always the compiled .mrs file. mihomo is used
-to decode it, so the .list output stays semantically identical to the .mrs
-ruleset. Both upstream and custom .mrs files are produced by scripts/build.sh.
+For list generation, the input is the .mrs files compiled by scripts/build.sh
+from upstream data and custom/domain or custom/ipcidr YAML (including merged
+results). mihomo decodes them so each .list stays semantically identical to its
+.mrs ruleset. Raw files under custom/mrs and custom/list are not read here.
 """
 
 from __future__ import annotations
@@ -99,8 +100,10 @@ def to_list_rules(behavior: str, entries: list[str]) -> list[str]:
         for value in entries:
             if value.startswith("+."):
                 kind, domain = "DOMAIN-SUFFIX", value[2:]
-            elif value.startswith("*"):
-                raise ValueError(f"Unsupported wildcard domain entry: {value!r}")
+            elif value.startswith(".") or "*" in value:
+                raise ValueError(
+                    f"Unsupported wildcard or suffix-only domain entry: {value!r}"
+                )
             else:
                 kind, domain = "DOMAIN", value
 

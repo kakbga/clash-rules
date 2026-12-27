@@ -2,7 +2,7 @@ name: Sync and Build Rulesets
 
 on:
   schedule:
-    # 每天北京时间 08:00 (UTC 23:00) 定时触发（上游 06:30 完成更新）
+    # 每天北京时间 08:00 (UTC 00:00) 定时触发（上游 06:30 完成更新）
     - cron: '0 0 * * *'
   workflow_dispatch:
 
@@ -60,7 +60,7 @@ jobs:
 
       - name: Publish rulesets to main
         run: |
-          # 上游规则和自定义规则均由本工作流生成，两个发布目录每次整体重建
+          # 两个发布目录每次整体重建：先放上游与 YAML 自定义的生成/合并结果，再复制 custom 下的原文件
           mkdir -p ruleset/mrs ruleset/list
           rm -f ruleset/mrs/*.mrs ruleset/list/*.list
           cp -f out/loyalsoldier/*.mrs ruleset/mrs/
