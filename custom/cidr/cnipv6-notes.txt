@@ -1,0 +1,27 @@
+cnipv6.yaml — 用于 custom/ipcidr/cnipv6.yaml 的 IPv6 增量
+
+数据来源：
+  https://ftp.apnic.net/apnic/whois/apnic.db.inet6num.gz
+  基线：https://ftp.apnic.net/stats/apnic/delegated-apnic-latest
+  快照：2026-12-28 下载
+
+生成方法：
+  取 WHOIS 中所有 country=CN 的 inet6num 对象（含 portable 与 non-portable）的并集，
+  减去当前 delegated CN 的 cnipv6 基线（2016 条 CIDR）。
+
+内容：
+  - payload 共 79 条纯增量 IPv6 CIDR（66 个连续区间）。
+  - 放到 custom/ipcidr/cnipv6.yaml 后，构建脚本会把它与 APNIC 基线去重合并。
+  - 经实际 Mihomo 合并后最终为 2095 条，相对基线净增 79 条。
+
+放置方式：
+  将 cnipv6.yaml 放到仓库的 custom/ipcidr/cnipv6.yaml。
+  文件名为 cnipv6.yaml 时才会与 APNIC 的 cnipv6 合并；改成其他名称会生成独立规则集。
+
+注意：
+  这些是 WHOIS 登记 country=CN、但不在 delegated CN 中的地址，很多位于 delegated 其他
+  国家的分配块内，并不等同于中国大陆地址。是否用于直连请自行判断。
+
+格式校验：
+  - YAML 可正常解析，payload 为 79 条合法 IPv6 CIDR，文件头注释不影响读取。
+  - 使用 Mihomo Meta v1.19.36 转换并模拟合并：最终 2095 条。

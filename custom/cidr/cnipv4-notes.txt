@@ -1,0 +1,32 @@
+cnipv4.yaml — 用于 custom/ipcidr/cnipv4.yaml 的 IPv4 增量
+
+数据来源：
+  https://ftp.apnic.net/apnic/whois/apnic.db.inetnum.gz
+  基线：https://ftp.apnic.net/stats/apnic/delegated-apnic-latest
+  快照：2026-12-28 下载
+
+生成方法：
+  取 WHOIS 中所有 country=CN 的 inetnum 对象（含 portable 与 non-portable）的并集，
+  减去当前 delegated CN 的 cnipv4 基线（5497 条 CIDR）。
+
+内容：
+  - payload 共 204 条纯增量 IPv4 CIDR，覆盖 8,442,480 个新增地址（153 个连续区间）。
+  - 放到 custom/ipcidr/cnipv4.yaml 后，构建脚本会把它与 APNIC 基线去重合并。
+  - 经实际 Mihomo 合并后最终为 5699 条，相对基线净增 202 条。
+  - 202 是聚合后的净变化：
+      43.229.52.0/22（新增） + 43.229.48.0/22（基线） -> 43.229.48.0/21
+      103.72.144.0/22（新增） + 103.72.148.0/22（基线） -> 103.72.144.0/21
+    因此 5497 + 204 - 2 = 5699；这不是漏了 2 条，也不需要为了凑 202 而删减。
+
+放置方式：
+  将 cnipv4.yaml 放到仓库的 custom/ipcidr/cnipv4.yaml。
+  文件名为 cnipv4.yaml 时才会与 APNIC 的 cnipv4 合并；改成其他名称会生成独立规则集。
+
+注意：
+  这些是 WHOIS 登记 country=CN、但不在 delegated CN 中的地址，很多位于 delegated 其他
+  国家的分配块内（例如阿里云国际 8.128.0.0/10、43.0.0.0/10），并不等同于中国大陆地址。
+  是否用于直连请自行判断。
+
+格式校验：
+  - YAML 可正常解析，payload 为 204 条合法 IPv4 CIDR，文件头注释不影响读取。
+  - 使用 Mihomo Meta v1.19.36 转换并模拟合并：最终 5699 条。
