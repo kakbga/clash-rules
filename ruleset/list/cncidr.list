@@ -1,5 +1,5 @@
 # Rule Set      : cncidr
-# Description   : 中国大陆 IPv4/IPv6 段
+# Description   : Loyalsoldier 中国 IPv4/IPv6 段
 # Type          : ipcidr
 # Format        : Surge-style rule set
 # Repository    : https://github.com/kakbga/clash-rules

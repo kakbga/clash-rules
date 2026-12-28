@@ -1,5 +1,5 @@
 # Rule Set      : cnipv4
-# Description   : APNIC delegated 与 WHOIS 合并的 CN IPv4 地址段
+# Description   : APNIC 合并的中国 IPv4 地址段
 # Type          : ipcidr
 # Format        : Surge-style rule set
 # Repository    : https://github.com/kakbga/clash-rules

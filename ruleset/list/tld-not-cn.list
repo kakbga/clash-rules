@@ -1,5 +1,5 @@
 # Rule Set      : tld-not-cn
-# Description   : 非 .cn 顶级域名
+# Description   : 非CN顶级域名
 # Type          : domain
 # Format        : Surge-style rule set
 # Repository    : https://github.com/kakbga/clash-rules
