@@ -6,6 +6,7 @@ RAW_DIR="raw/loyalsoldier"
 OUT_DIR="out/loyalsoldier"
 CUSTOM_DIR="custom"
 CUSTOM_OUT_DIR="out/custom"
+APNIC_OUT_DIR="out/apnic"
 SKIPPED_UPSTREAM_FILE="out/skipped-upstream.txt"
 MERGE_DIR="out/merge"
 
@@ -63,6 +64,12 @@ upstream_behavior() {
       return 0
     fi
   done
+  for item in "${APNIC_RULES[@]}"; do
+    if [[ "$item" == "$name" ]]; then
+      printf 'ipcidr\n'
+      return 0
+    fi
+  done
   return 0
 }
 
@@ -83,15 +90,9 @@ merge_mrs() {
 convert_custom() {
   local behavior="$1"
   shift
-  local src name upstream base reserved
+  local src name upstream base
   for src in "$@"; do
     name="$(basename "$src" .yaml)"
-    for reserved in "${APNIC_RULES[@]}"; do
-      if [[ "$name" == "$reserved" ]]; then
-        echo "ERROR: custom ruleset '$name' conflicts with generated APNIC ruleset name." >&2
-        exit 1
-      fi
-    done
     if [[ -e "$CUSTOM_OUT_DIR/$name.mrs" ]]; then
       echo "ERROR: duplicate custom ruleset name '$name'." >&2
       exit 1
@@ -102,7 +103,7 @@ convert_custom() {
     fi
     upstream="$(upstream_behavior "$name")"
     if [[ -n "$upstream" && "$upstream" != "$behavior" ]]; then
-      echo "ERROR: custom $behavior ruleset '$name' conflicts with upstream $upstream ruleset '$name'." >&2
+      echo "ERROR: custom $behavior ruleset '$name' conflicts with generated $upstream ruleset '$name'." >&2
       exit 1
     fi
     echo "  -> Converting $src -> $name.mrs"
@@ -112,17 +113,20 @@ convert_custom() {
       continue
     fi
 
-    # 同名上游规则集：优先使用本次刚编译的 MRS；上游为空被跳过时回退到上次发布的版本
+    # 同名生成规则集：优先使用本次刚编译的 MRS；上游为空被跳过时回退到上次发布的版本
     base="$OUT_DIR/$name.mrs"
+    case "$name" in
+      cn-ipv4 | cn-ipv6) base="$APNIC_OUT_DIR/$name.mrs" ;;
+    esac
     if [[ ! -f "$base" ]]; then
       base="ruleset/mrs/$name.mrs"
     fi
     if [[ ! -f "$base" ]]; then
-      echo "  -> WARNING: no upstream or published '$name.mrs' to merge; keeping custom-only '$name'."
+      echo "  -> WARNING: no generated or published '$name.mrs' to merge; keeping custom-only '$name'."
       continue
     fi
 
-    echo "  -> Merging '$name' with upstream '$base' (deduplicating)"
+    echo "  -> Merging '$name' with generated '$base' (deduplicating)"
     merge_mrs "$behavior" "$base" "$CUSTOM_OUT_DIR/$name.mrs" "$CUSTOM_OUT_DIR/$name.mrs" "$MERGE_DIR/$name"
   done
 }

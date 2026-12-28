@@ -58,8 +58,8 @@
 
 - `custom/domain/*.yaml`：域名规则，对应 `behavior: domain`。
 - `custom/ipcidr/*.yaml`：IP 段规则，对应 `behavior: ipcidr`（需要时自行新建该目录）。
-- 文件名 `<name>.yaml` 即规则集名称。若与上游 13 个规则集之一同名且 behavior 相同，会与该上游规则集**去重合并**，统一生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`，例如 `custom/domain/direct.yaml` 会合并进 `direct`；同名但 behavior 不同会报错。
-- 没有同名上游规则集时，和之前一样作为独立规则集生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`。
+- 文件名 `<name>.yaml` 即规则集名称。若与上游 13 个规则集之一或 APNIC 生成的 `cn-ipv4`、`cn-ipv6` 同名且 behavior 相同，会与该生成结果**去重合并**，统一生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`，例如 `custom/domain/direct.yaml` 合并进 `direct`、`custom/ipcidr/cn-ipv4.yaml` 合并进 APNIC 的 `cn-ipv4`；同名但 behavior 不同会报错。
+- 没有同名生成规则集时，和之前一样作为独立规则集生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`。
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
 - `custom/list/*.list`：若 `ruleset/list/` 中不存在同名文件，则把原文件原样复制为 `ruleset/list/<name>.list`；若已存在同名文件则直接跳过，不复制、不覆盖。不解析、不转换、不生成 MRS，内容不要求是通用格式。
 - `custom/mrs/*.mrs`：若 `ruleset/mrs/` 中不存在同名文件，则把原文件原样复制为 `ruleset/mrs/<name>.mrs`；若已存在同名文件（包括上游或 YAML 自定义生成的规则集）则直接跳过，不复制、不覆盖、不合并。不解析、不校验、**不生成对应的 list**。
@@ -125,7 +125,8 @@ IP-CIDR6,2001:db8::/32
 - IPv4 的 `value` 是地址数量，会换算为起止范围再拆成 CIDR；IPv6 的 `value` 是前缀长度，直接生成前缀。
 - 汇总后使用 CIDR 聚合去掉重复、重叠和相邻网段，IPv4 输出 `IP-CIDR`，IPv6 输出 `IP-CIDR6`。
 - `scripts/build_apnic.py` 生成 `cn-ipv4.mrs`、`cn-ipv6.mrs` 到 `out/apnic/`，随后进入与其它规则集相同的 `custom/exclude` 排除、`mrs2list.py` 转 list、文件头与更新时间继承流程。
-- `cn-ipv4`、`cn-ipv6` 是生成规则集的保留名称；`custom/domain`、`custom/ipcidr` 中不能使用同名 YAML（`build.sh` 会报错）。`custom/exclude/cn-ipv4.list`、`cn-ipv6.list` 可以正常排除对应 CIDR；`custom/mrs`、`custom/list` 中同名原文件因目标已存在会被跳过。
+- 可以在 `custom/ipcidr/cn-ipv4.yaml`、`cn-ipv6.yaml` 中追加自定义网段：APNIC 先生成基准 MRS，`build.sh` 再把同名 YAML 编译并与基准**去重合并**，覆盖为最终结果。放到 `custom/domain/` 下则因 behavior 不匹配而报错。
+- `custom/exclude/cn-ipv4.list`、`cn-ipv6.list` 可以正常排除对应 CIDR；`custom/mrs`、`custom/list` 中同名原文件因目标已存在会被跳过。
 - 原始统计保存为 `raw/apnic/delegated-apnic-latest.txt`；下载失败、校验不到 APNIC 文件头、没有 CN 记录或转换失败时同步会中止，不会发布空结果，已发布的旧产物保持不变。
 
 ---

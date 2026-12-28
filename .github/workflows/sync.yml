@@ -37,10 +37,6 @@ jobs:
           sudo mv mihomo /usr/local/bin/mihomo
           mihomo -v
 
-      - name: Convert rulesets
-        run: |
-          ./scripts/build.sh
-
       - name: Build APNIC CN IP rulesets
         run: |
           mkdir -p raw/apnic
@@ -50,6 +46,10 @@ jobs:
           python3 scripts/build_apnic.py \
             --input raw/apnic/delegated-apnic-latest.txt \
             --output out/apnic
+
+      - name: Convert rulesets
+        run: |
+          ./scripts/build.sh
 
       - name: Preserve skipped upstream rulesets
         run: |
@@ -84,19 +84,19 @@ jobs:
           if compgen -G "out/keep-mrs/*.mrs" > /dev/null; then
             cp -f out/keep-mrs/*.mrs ruleset/mrs/
           fi
-          # YAML custom（含与同名上游的合并结果）放在 keep 之后，覆盖旧的上游保底版本
-          if compgen -G "out/custom/*.mrs" > /dev/null; then
-            cp -f out/custom/*.mrs ruleset/mrs/
-          fi
-          # APNIC 生成的中国 IPv4/IPv6 规则集也进入排除和 list 生成主流程
+          # APNIC 生成的中国 IPv4/IPv6 基准规则集先放入，custom YAML 的合并结果随后覆盖
           if compgen -G "out/apnic/*.mrs" > /dev/null; then
             cp -f out/apnic/*.mrs ruleset/mrs/
+          fi
+          # YAML custom（含与同名上游/APNIC 的合并结果）放在 keep 和 APNIC 之后
+          if compgen -G "out/custom/*.mrs" > /dev/null; then
+            cp -f out/custom/*.mrs ruleset/mrs/
           fi
 
           # 在生成 list 之前，对 MRS 主流程的结果应用 custom/exclude/<name>.list 精确排除
           python3 scripts/apply_excludes.py --mrs-dir ruleset/mrs --exclude-dir custom/exclude
 
-          # 先生成上游和 custom/domain|ipcidr 对应的 ruleset/list
+          # 先生成上游、APNIC 和 custom/domain|ipcidr 对应的 ruleset/list
           python3 scripts/mrs2list.py --input ruleset/mrs --output out/list --previous-dir out/previous-list
           cp -f out/list/*.list ruleset/list/
 
