@@ -67,7 +67,7 @@ UPDATED_RE = re.compile(r"^#\s*Updated\s*:\s*(.+?)\s*$")
 
 RULESET_DESCRIPTIONS = {
     "direct": "常用直连域名",
-    "cncidr": "中国大陆 IPv4/IPv6 段",
+    "cncidr": "Loyalsoldier 中国 IPv4/IPv6 段",
     "private": "私有网络域名",
     "lancidr": "局域网 IP 段",
     "gfw": "GFW 域名列表",
@@ -76,11 +76,11 @@ RULESET_DESCRIPTIONS = {
     "apple": "Apple 可直连的域名",
     "google": "谷歌服务域名",
     "icloud": "iCloud 可直连域名",
-    "tld-not-cn": "非 .cn 顶级域名",
+    "tld-not-cn": "非CN顶级域名",
     "telegramcidr": "Telegram IP 段",
     "greatfire": "GreatFire 域名列表",
     "adobe": "Adobe 屏蔽域名（自定义）",
-    "ai": "AI 合集代理域名（自定义）",
+    "ai": "AI 代理合集域名（自定义）",
     "steamcn": "Steam 直连相关域名（自定义）",
     "cnipv4": "APNIC 合并的中国 IPv4 地址段",
     "cnipv6": "APNIC 合并的中国 IPv6 地址段",
