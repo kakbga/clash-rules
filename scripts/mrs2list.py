@@ -82,8 +82,8 @@ RULESET_DESCRIPTIONS = {
     "adobe": "Adobe 屏蔽域名（自定义）",
     "ai": "AI 合集代理域名（自定义）",
     "steamcn": "Steam 直连相关域名（自定义）",
-    "cnipv4": "APNIC delegated 与 WHOIS 合并的 CN IPv4 地址段",
-    "cnipv6": "APNIC delegated 与 WHOIS 合并的 CN IPv6 地址段",
+    "cnipv4": "APNIC 合并的中国 IPv4 地址段",
+    "cnipv6": "APNIC 合并的中国 IPv6 地址段",
 }
 
 

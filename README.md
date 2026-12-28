@@ -122,8 +122,8 @@ IP-CIDR6,2001:db8::/32
 
 | 规则名称 | 说明 | MRS | list |
 | :--- | :--- | :--- | :--- |
-| cnipv4 | APNIC delegated 与 WHOIS 合并的 CN IPv4 地址段 | `ruleset/mrs/cnipv4.mrs` | `ruleset/list/cnipv4.list` |
-| cnipv6 | APNIC delegated 与 WHOIS 合并的 CN IPv6 地址段 | `ruleset/mrs/cnipv6.mrs` | `ruleset/list/cnipv6.list` |
+| cnipv4 | APNIC 合并的中国 IPv4 地址段 | `ruleset/mrs/cnipv4.mrs` | `ruleset/list/cnipv4.list` |
+| cnipv6 | APNIC 合并的中国 IPv6 地址段 | `ruleset/mrs/cnipv6.mrs` | `ruleset/list/cnipv6.list` |
 
 - delegated 部分只采用 `registry=apnic`、`country=CN`、`type=ipv4|ipv6`、`status=allocated|assigned` 的记录。
 - WHOIS 部分采用所有 `country=CN` 的 `inetnum` / `inet6num` 对象，不区分 portable 与 non-portable。
@@ -193,8 +193,8 @@ rules:
 | :--- | :--- | :--- | :--- | :--- |
 | direct | domain | [direct.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/direct.mrs) | [direct.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list) | 常用直连域名 |
 | cncidr | ipcidr | [cncidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cncidr.mrs) | [cncidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cncidr.list) | Loyalsoldier 中国 IPv4/IPv6 段 |
-| cnipv4 | ipcidr | [cnipv4.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv4.mrs) | [cnipv4.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cnipv4.list) | APNIC delegated 与 WHOIS 合并的 CN IPv4 地址段 |
-| cnipv6 | ipcidr | [cnipv6.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv6.mrs) | [cnipv6.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cnipv6.list) | APNIC delegated 与 WHOIS 合并的 CN IPv6 地址段 |
+| cnipv4 | ipcidr | [cnipv4.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv4.mrs) | [cnipv4.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cnipv4.list) | APNIC 合并的中国 IPv4 地址段 |
+| cnipv6 | ipcidr | [cnipv6.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv6.mrs) | [cnipv6.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cnipv6.list) | APNIC 合并的中国 IPv6 地址段 |
 | private | domain | [private.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/private.mrs) | [private.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/private.list) | 私有网络域名 |
 | lancidr | ipcidr | [lancidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/lancidr.mrs) | [lancidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/lancidr.list) | 局域网 IP 段 |
 | gfw | domain | [gfw.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/gfw.mrs) | [gfw.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/gfw.list) | GFW 域名列表 |
