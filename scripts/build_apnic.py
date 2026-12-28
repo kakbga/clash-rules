@@ -6,7 +6,7 @@ IPv4 address counts are converted to minimal CIDR ranges, IPv6 prefixes are
 used directly, then each family is collapsed to remove overlaps and adjacent
 duplicates.
 
-Outputs <output>/apnic-cn-ipv4.mrs and <output>/apnic-cn-ipv6.mrs. The matching
+Outputs <output>/cn-ipv4.mrs and <output>/cn-ipv6.mrs. The matching
 universal .list files are produced later by scripts/mrs2list.py.
 """
 
@@ -25,7 +25,7 @@ from mrs2list import find_mihomo  # noqa: E402
 
 APNIC_URL = "https://ftp.apnic.net/stats/apnic/delegated-apnic-latest"
 VALID_STATUSES = frozenset({"allocated", "assigned"})
-OUTPUT_NAMES = {"ipv4": "apnic-cn-ipv4.mrs", "ipv6": "apnic-cn-ipv6.mrs"}
+OUTPUT_NAMES = {"ipv4": "cn-ipv4.mrs", "ipv6": "cn-ipv6.mrs"}
 
 
 def parse_delegated(

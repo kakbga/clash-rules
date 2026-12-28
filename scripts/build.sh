@@ -16,6 +16,7 @@ mkdir -p "$RAW_DIR" "$OUT_DIR" "$CUSTOM_OUT_DIR" "$MERGE_DIR"
 
 DOMAIN_RULES=("reject" "icloud" "apple" "google" "proxy" "direct" "private" "gfw" "greatfire" "tld-not-cn")
 IPCIDR_RULES=("telegramcidr" "cncidr" "lancidr")
+APNIC_RULES=("cn-ipv4" "cn-ipv6")
 
 has_payload_entries() {
   grep -qE '^[[:space:]]*-[[:space:]]+' "$1"
@@ -82,9 +83,15 @@ merge_mrs() {
 convert_custom() {
   local behavior="$1"
   shift
-  local src name upstream base
+  local src name upstream base reserved
   for src in "$@"; do
     name="$(basename "$src" .yaml)"
+    for reserved in "${APNIC_RULES[@]}"; do
+      if [[ "$name" == "$reserved" ]]; then
+        echo "ERROR: custom ruleset '$name' conflicts with generated APNIC ruleset name." >&2
+        exit 1
+      fi
+    done
     if [[ -e "$CUSTOM_OUT_DIR/$name.mrs" ]]; then
       echo "ERROR: duplicate custom ruleset name '$name'." >&2
       exit 1
