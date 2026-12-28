@@ -1,0 +1,23 @@
+# ============================================================
+# GitHub Raw 请求头改写：Accept-Language → en-us
+# 适用：Quantumult X 复写资源 / 本地复写配置
+# 更新：2026-12-28
+# ------------------------------------------------------------
+# 规则说明：
+#   匹配 https://*.githubusercontent.com/ 下的所有请求，
+#   将请求头中的 Accept-Language 改写为 en-us。
+#   目的：缓解 raw.githubusercontent.com 拉取规则文件时
+#   因语言偏好触发 429 Too Many Requests 的情况（社区经验，非官方保证）。
+# ------------------------------------------------------------
+# 用法：QX → 设置 → 复写 → 引用（填本文件地址或本地文件），
+#       或把 [rewrite_local] 规则直接贴进主配置对应段落。
+# 注意：本规则仅改写请求头，不涉及响应体；
+#       若拉取的是 https 地址，仍需开启 MitM 才能生效。
+# ============================================================
+[rewrite_local]
+# GitHub Raw 域名请求头改写：Accept-Language → en-us
+^https://.*\.githubusercontent\.com\/ url request-header (\r\n)Accept-Language:.+(\r\n) request-header $1Accept-Language: en-us$2
+
+[mitm]
+# 仅 *.githubusercontent.com 域名参与 MitM
+hostname = %APPEND% *.githubusercontent.com
