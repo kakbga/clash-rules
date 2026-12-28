@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build CN IPv4/IPv6 ipcidr MRS rulesets from APNIC delegated statistics.
+"""Build CN IPv4/IPv6 ipcidr MRS rulesets from APNIC delegated stats and WHOIS.
 
-Only APNIC records for country CN with status allocated/assigned are used.
-IPv4 address counts are converted to minimal CIDR ranges, IPv6 prefixes are
-used directly, then each family is collapsed to remove overlaps and adjacent
-duplicates.
+Delegated records for country CN with status allocated/assigned are combined
+with APNIC WHOIS inetnum/inet6num objects whose country is CN (all statuses,
+including portable and non-portable). Address ranges are converted to minimal
+CIDR ranges, then collapsed to remove overlaps and adjacent duplicates.
 
 Outputs <output>/cnipv4.mrs and <output>/cnipv6.mrs. The matching
 universal .list files are produced later by scripts/mrs2list.py.
@@ -13,6 +13,7 @@ universal .list files are produced later by scripts/mrs2list.py.
 from __future__ import annotations
 
 import argparse
+import gzip
 import ipaddress
 import subprocess
 import sys
@@ -24,6 +25,8 @@ from mrs2list import find_mihomo  # noqa: E402
 
 
 APNIC_URL = "https://ftp.apnic.net/stats/apnic/delegated-apnic-latest"
+APNIC_WHOIS_V4_URL = "https://ftp.apnic.net/apnic/whois/apnic.db.inetnum.gz"
+APNIC_WHOIS_V6_URL = "https://ftp.apnic.net/apnic/whois/apnic.db.inet6num.gz"
 VALID_STATUSES = frozenset({"allocated", "assigned"})
 OUTPUT_NAMES = {"ipv4": "cnipv4.mrs", "ipv6": "cnipv6.mrs"}
 
@@ -87,6 +90,84 @@ def parse_delegated(
     return ipv4, ipv6, stats
 
 
+def parse_whois(
+    path: Path, family: str
+) -> tuple[
+    list[ipaddress.IPv4Network] | list[ipaddress.IPv6Network], dict[str, int]
+]:
+    """Parse an APNIC WHOIS gzip dump and return collapsed CN networks."""
+    if family not in ("ipv4", "ipv6"):
+        raise ValueError(f"unsupported WHOIS address family: {family}")
+
+    key = "inetnum" if family == "ipv4" else "inet6num"
+    stats = {"objects": 0, "cn_objects": 0}
+    networks: list[ipaddress.IPv4Network] | list[ipaddress.IPv6Network] = []
+    current: dict[str, str] = {}
+    object_start: int | None = None
+
+    def process_object(attributes: dict[str, str], start_line: int) -> None:
+        stats["objects"] += 1
+        if attributes.get("country", "").strip().upper() != "CN":
+            return
+
+        raw = attributes.get(key)
+        if not raw:
+            raise ValueError(f"{path}:{start_line}: CN WHOIS object is missing {key}")
+
+        value = raw.strip()
+        try:
+            if family == "ipv4":
+                if "-" in value:
+                    first_text, last_text = value.split("-", 1)
+                    first = ipaddress.IPv4Address(first_text.strip())
+                    last = ipaddress.IPv4Address(last_text.strip())
+                    if first > last:
+                        raise ValueError("IPv4 range start is after end")
+                    networks.extend(ipaddress.summarize_address_range(first, last))
+                else:
+                    networks.append(ipaddress.IPv4Network(value, strict=False))
+            else:
+                networks.append(ipaddress.IPv6Network(value, strict=False))
+        except ValueError as exc:
+            raise ValueError(
+                f"{path}:{start_line}: invalid {key} value: {value!r}"
+            ) from exc
+
+        stats["cn_objects"] += 1
+
+    with gzip.open(path, "rt", encoding="utf-8", errors="replace") as handle:
+        for lineno, raw_line in enumerate(handle, 1):
+            line = raw_line.rstrip("\r\n")
+            if not line.strip():
+                if object_start is not None:
+                    process_object(current, object_start)
+                    current = {}
+                    object_start = None
+                continue
+            if line.lstrip().startswith(("#", "%")):
+                continue
+            if line[0].isspace():
+                # RPSL continuation line (for attributes we do not need).
+                continue
+            if ":" not in line:
+                raise ValueError(f"{path}:{lineno}: invalid WHOIS line: {line!r}")
+            if object_start is None:
+                object_start = lineno
+            attribute, value = line.split(":", 1)
+            attribute = attribute.strip().lower()
+            if attribute in (key, "country", "status"):
+                current.setdefault(attribute, value.strip())
+
+    if object_start is not None:
+        process_object(current, object_start)
+
+    if stats["cn_objects"] == 0:
+        raise ValueError(f"{path}: no CN WHOIS objects found")
+
+    collapsed = sorted(ipaddress.collapse_addresses(networks))
+    return collapsed, stats
+
+
 def build_mrs(
     mihomo: str,
     networks: list[ipaddress.IPv4Network] | list[ipaddress.IPv6Network],
@@ -119,6 +200,18 @@ def main() -> int:
         help="APNIC delegated-apnic-latest file (default: raw/apnic/delegated-apnic-latest.txt)",
     )
     parser.add_argument(
+        "--whois-v4",
+        type=Path,
+        default=Path("raw/apnic/apnic.db.inetnum.gz"),
+        help="APNIC WHOIS inetnum gzip dump (default: raw/apnic/apnic.db.inetnum.gz)",
+    )
+    parser.add_argument(
+        "--whois-v6",
+        type=Path,
+        default=Path("raw/apnic/apnic.db.inet6num.gz"),
+        help="APNIC WHOIS inet6num gzip dump (default: raw/apnic/apnic.db.inet6num.gz)",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=Path("out/apnic"),
@@ -133,8 +226,18 @@ def main() -> int:
     if not args.input.is_file():
         print(f"APNIC delegated file not found: {args.input}", file=sys.stderr)
         return 1
+    if not args.whois_v4.is_file():
+        print(f"APNIC WHOIS IPv4 file not found: {args.whois_v4}", file=sys.stderr)
+        return 1
+    if not args.whois_v6.is_file():
+        print(f"APNIC WHOIS IPv6 file not found: {args.whois_v6}", file=sys.stderr)
+        return 1
 
-    ipv4, ipv6, stats = parse_delegated(args.input)
+    delegated_ipv4, delegated_ipv6, stats = parse_delegated(args.input)
+    whois_ipv4, whois_ipv4_stats = parse_whois(args.whois_v4, "ipv4")
+    whois_ipv6, whois_ipv6_stats = parse_whois(args.whois_v6, "ipv6")
+    ipv4 = sorted(ipaddress.collapse_addresses([*delegated_ipv4, *whois_ipv4]))
+    ipv6 = sorted(ipaddress.collapse_addresses([*delegated_ipv6, *whois_ipv6]))
     mihomo = find_mihomo(args.mihomo)
     args.output.mkdir(parents=True, exist_ok=True)
 
@@ -144,10 +247,14 @@ def main() -> int:
         build_mrs(mihomo, ipv6, args.output / OUTPUT_NAMES["ipv6"], work_dir)
 
     print(
-        f"APNIC CN IPv4: {stats['ipv4_records']} records -> {len(ipv4)} collapsed CIDRs"
+        f"APNIC CN IPv4: {stats['ipv4_records']} delegated records + "
+        f"{whois_ipv4_stats['cn_objects']} WHOIS CN objects -> "
+        f"{len(ipv4)} collapsed CIDRs"
     )
     print(
-        f"APNIC CN IPv6: {stats['ipv6_records']} records -> {len(ipv6)} collapsed CIDRs"
+        f"APNIC CN IPv6: {stats['ipv6_records']} delegated records + "
+        f"{whois_ipv6_stats['cn_objects']} WHOIS CN objects -> "
+        f"{len(ipv6)} collapsed CIDRs"
     )
     print(f"Generated APNIC CN MRS files in {args.output}")
     return 0
