@@ -184,7 +184,7 @@ rules:
 | 规则名称 | 规则类型 | mrs订阅 | list订阅 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | direct | domain | [direct.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/direct.mrs) | [direct.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list) | 常用直连域名 |
-| cncidr | ipcidr | [cncidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cncidr.mrs) | [cncidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cncidr.list) | 中国大陆 IPv4/IPv6 段 |
+| cncidr | ipcidr | [cncidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cncidr.mrs) | [cncidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cncidr.list) | Loyalsoldier 中国 IPv4/IPv6 段 |
 | cn-ipv4 | ipcidr | [cn-ipv4.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cn-ipv4.mrs) | [cn-ipv4.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cn-ipv4.list) | APNIC 中国 IPv4 地址段 |
 | cn-ipv6 | ipcidr | [cn-ipv6.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cn-ipv6.mrs) | [cn-ipv6.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cn-ipv6.list) | APNIC 中国 IPv6 地址段 |
 | private | domain | [private.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/private.mrs) | [private.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/private.list) | 私有网络域名 |
