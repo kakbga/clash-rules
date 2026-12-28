@@ -9,9 +9,10 @@ remove from the generated <name>.mrs, for example:
     IP-CIDR,203.0.113.0/24
     IP-CIDR6,2001:db8::/32
 
-Matching is exact on the rule line (after trimming whitespace). Only MRS
-rulesets produced by build.sh are filtered; raw files copied by the custom/list
-and custom/mrs channels are intentionally untouched.
+Matching is exact on the rule line (after trimming whitespace). Only generated
+MRS rulesets (upstream/custom YAML from build.sh and APNIC from build_apnic.py)
+are filtered; raw files copied by the custom/list and custom/mrs channels are
+intentionally untouched.
 """
 
 from __future__ import annotations
