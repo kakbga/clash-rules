@@ -48,7 +48,7 @@ DOMAIN_RULES = frozenset(
     }
 )
 UPSTREAM_IPCIDR_RULES = frozenset({"telegramcidr", "cncidr", "lancidr"})
-APNIC_RULES = frozenset({"cn-ipv4", "cn-ipv6"})
+APNIC_RULES = frozenset({"cnipv4", "cnipv6"})
 IPCIDR_RULES = UPSTREAM_IPCIDR_RULES | APNIC_RULES
 
 REPOSITORY_URL = "https://github.com/kakbga/clash-rules"
@@ -77,8 +77,8 @@ RULESET_DESCRIPTIONS = {
     "adobe": "Adobe 屏蔽域名（自定义）",
     "ai": "AI 合集代理域名（自定义）",
     "steamcn": "Steam 直连相关域名（自定义）",
-    "cn-ipv4": "APNIC 中国 IPv4 地址段",
-    "cn-ipv6": "APNIC 中国 IPv6 地址段",
+    "cnipv4": "APNIC 中国 IPv4 地址段",
+    "cnipv6": "APNIC 中国 IPv6 地址段",
 }
 
 

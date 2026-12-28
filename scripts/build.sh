@@ -17,7 +17,7 @@ mkdir -p "$RAW_DIR" "$OUT_DIR" "$CUSTOM_OUT_DIR" "$MERGE_DIR"
 
 DOMAIN_RULES=("reject" "icloud" "apple" "google" "proxy" "direct" "private" "gfw" "greatfire" "tld-not-cn")
 IPCIDR_RULES=("telegramcidr" "cncidr" "lancidr")
-APNIC_RULES=("cn-ipv4" "cn-ipv6")
+APNIC_RULES=("cnipv4" "cnipv6")
 
 has_payload_entries() {
   grep -qE '^[[:space:]]*-[[:space:]]+' "$1"
@@ -116,7 +116,7 @@ convert_custom() {
     # 同名生成规则集：优先使用本次刚编译的 MRS；上游为空被跳过时回退到上次发布的版本
     base="$OUT_DIR/$name.mrs"
     case "$name" in
-      cn-ipv4 | cn-ipv6) base="$APNIC_OUT_DIR/$name.mrs" ;;
+      cnipv4 | cnipv6) base="$APNIC_OUT_DIR/$name.mrs" ;;
     esac
     if [[ ! -f "$base" ]]; then
       base="ruleset/mrs/$name.mrs"

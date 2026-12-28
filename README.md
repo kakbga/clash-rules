@@ -8,7 +8,7 @@
 - **通用兼容**：可编译的规则同时提供 `.mrs` 和通用 `.list`，Shadowrocket、Loon、Surge 可直接使用，Quantumult X 开启资源解析器后也可使用；`custom/list/` 还支持原样发布客户端专用格式。
 - **精确排除**：`custom/exclude/<name>.list` 可在合并后、发布前从对应生成规则集中精确删除指定规则，MRS 和 list 同步生效。
 - **文件头信息**：`mrs2list.py` 生成的通用 list 顶部包含规则集名称、说明、类型、仓库/订阅地址、更新时间及最终规则条数。
-- **APNIC CN IP**：每日从 APNIC `delegated-apnic-latest` 生成 `cn-ipv4`、`cn-ipv6` 的 MRS 和 list，只采用 CN 的 `allocated` / `assigned` 记录并聚合为最小 CIDR 集合。
+- **APNIC CN IP**：每日从 APNIC `delegated-apnic-latest` 生成 `cnipv4`、`cnipv6` 的 MRS 和 list，只采用 CN 的 `allocated` / `assigned` 记录并聚合为最小 CIDR 集合。
 - **每日同步**：GitHub Actions 于北京时间每日 08:00（UTC 00:00）自动拉取上游规则和 APNIC 统计，并处理 `custom/` 中的自定义规则。
 - **结构规范**：上游源码保存在 `raw/<source>/`，自定义源保存在 `custom/`，构建产物直接提交到 `main` 分支的 `ruleset/mrs/` 和 `ruleset/list/` 目录，客户端通过 `raw.githubusercontent.com` 直链订阅，不经过任何 CDN。
 
@@ -58,7 +58,7 @@
 
 - `custom/domain/*.yaml`：域名规则，对应 `behavior: domain`。
 - `custom/ipcidr/*.yaml`：IP 段规则，对应 `behavior: ipcidr`（需要时自行新建该目录）。
-- 文件名 `<name>.yaml` 即规则集名称。若与上游 13 个规则集之一或 APNIC 生成的 `cn-ipv4`、`cn-ipv6` 同名且 behavior 相同，会与该生成结果**去重合并**，统一生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`，例如 `custom/domain/direct.yaml` 合并进 `direct`、`custom/ipcidr/cn-ipv4.yaml` 合并进 APNIC 的 `cn-ipv4`；同名但 behavior 不同会报错。
+- 文件名 `<name>.yaml` 即规则集名称。若与上游 13 个规则集之一或 APNIC 生成的 `cnipv4`、`cnipv6` 同名且 behavior 相同，会与该生成结果**去重合并**，统一生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`，例如 `custom/domain/direct.yaml` 合并进 `direct`、`custom/ipcidr/cnipv4.yaml` 合并进 APNIC 的 `cnipv4`；同名但 behavior 不同会报错。
 - 没有同名生成规则集时，和之前一样作为独立规则集生成 `ruleset/mrs/<name>.mrs` 和 `ruleset/list/<name>.list`。
 - 一个文件只能放一种 behavior，请勿把域名和 IP 段混在同一个文件里。
 - `custom/list/*.list`：若 `ruleset/list/` 中不存在同名文件，则把原文件原样复制为 `ruleset/list/<name>.list`；若已存在同名文件则直接跳过，不复制、不覆盖。不解析、不转换、不生成 MRS，内容不要求是通用格式。
@@ -118,15 +118,15 @@ IP-CIDR6,2001:db8::/32
 
 | 规则名称 | 说明 | MRS | list |
 | :--- | :--- | :--- | :--- |
-| cn-ipv4 | APNIC 中国 IPv4 地址段 | `ruleset/mrs/cn-ipv4.mrs` | `ruleset/list/cn-ipv4.list` |
-| cn-ipv6 | APNIC 中国 IPv6 地址段 | `ruleset/mrs/cn-ipv6.mrs` | `ruleset/list/cn-ipv6.list` |
+| cnipv4 | APNIC 中国 IPv4 地址段 | `ruleset/mrs/cnipv4.mrs` | `ruleset/list/cnipv4.list` |
+| cnipv6 | APNIC 中国 IPv6 地址段 | `ruleset/mrs/cnipv6.mrs` | `ruleset/list/cnipv6.list` |
 
 - 只采用 `registry=apnic`、`country=CN`、`type=ipv4|ipv6`、`status=allocated|assigned` 的记录。
 - IPv4 的 `value` 是地址数量，会换算为起止范围再拆成 CIDR；IPv6 的 `value` 是前缀长度，直接生成前缀。
 - 汇总后使用 CIDR 聚合去掉重复、重叠和相邻网段，IPv4 输出 `IP-CIDR`，IPv6 输出 `IP-CIDR6`。
-- `scripts/build_apnic.py` 生成 `cn-ipv4.mrs`、`cn-ipv6.mrs` 到 `out/apnic/`，随后进入与其它规则集相同的 `custom/exclude` 排除、`mrs2list.py` 转 list、文件头与更新时间继承流程。
-- 可以在 `custom/ipcidr/cn-ipv4.yaml`、`cn-ipv6.yaml` 中追加自定义网段：APNIC 先生成基准 MRS，`build.sh` 再把同名 YAML 编译并与基准**去重合并**，覆盖为最终结果。放到 `custom/domain/` 下则因 behavior 不匹配而报错。
-- `custom/exclude/cn-ipv4.list`、`cn-ipv6.list` 可以正常排除对应 CIDR；`custom/mrs`、`custom/list` 中同名原文件因目标已存在会被跳过。
+- `scripts/build_apnic.py` 生成 `cnipv4.mrs`、`cnipv6.mrs` 到 `out/apnic/`，随后进入与其它规则集相同的 `custom/exclude` 排除、`mrs2list.py` 转 list、文件头与更新时间继承流程。
+- 可以在 `custom/ipcidr/cnipv4.yaml`、`cnipv6.yaml` 中追加自定义网段：APNIC 先生成基准 MRS，`build.sh` 再把同名 YAML 编译并与基准**去重合并**，覆盖为最终结果。放到 `custom/domain/` 下则因 behavior 不匹配而报错。
+- `custom/exclude/cnipv4.list`、`cnipv6.list` 可以正常排除对应 CIDR；`custom/mrs`、`custom/list` 中同名原文件因目标已存在会被跳过。
 - 原始统计保存为 `raw/apnic/delegated-apnic-latest.txt`；下载失败、校验不到 APNIC 文件头、没有 CN 记录或转换失败时同步会中止，不会发布空结果，已发布的旧产物保持不变。
 
 ---
@@ -186,8 +186,8 @@ rules:
 | :--- | :--- | :--- | :--- | :--- |
 | direct | domain | [direct.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/direct.mrs) | [direct.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list) | 常用直连域名 |
 | cncidr | ipcidr | [cncidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cncidr.mrs) | [cncidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cncidr.list) | Loyalsoldier 中国 IPv4/IPv6 段 |
-| cn-ipv4 | ipcidr | [cn-ipv4.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cn-ipv4.mrs) | [cn-ipv4.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cn-ipv4.list) | APNIC 中国 IPv4 地址段 |
-| cn-ipv6 | ipcidr | [cn-ipv6.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cn-ipv6.mrs) | [cn-ipv6.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cn-ipv6.list) | APNIC 中国 IPv6 地址段 |
+| cnipv4 | ipcidr | [cnipv4.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv4.mrs) | [cnipv4.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cnipv4.list) | APNIC 中国 IPv4 地址段 |
+| cnipv6 | ipcidr | [cnipv6.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv6.mrs) | [cnipv6.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/cnipv6.list) | APNIC 中国 IPv6 地址段 |
 | private | domain | [private.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/private.mrs) | [private.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/private.list) | 私有网络域名 |
 | lancidr | ipcidr | [lancidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/lancidr.mrs) | [lancidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/lancidr.list) | 局域网 IP 段 |
 | gfw | domain | [gfw.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/gfw.mrs) | [gfw.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/gfw.list) | GFW 域名列表 |
@@ -314,20 +314,20 @@ rule-providers:
     path: ./ruleset/lancidr.mrs
     interval: 86400
 
-  cn-ipv4:
+  cnipv4:
     type: http
     behavior: ipcidr
     format: mrs
-    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cn-ipv4.mrs"
-    path: ./ruleset/cn-ipv4.mrs
+    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv4.mrs"
+    path: ./ruleset/cnipv4.mrs
     interval: 86400
 
-  cn-ipv6:
+  cnipv6:
     type: http
     behavior: ipcidr
     format: mrs
-    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cn-ipv6.mrs"
-    path: ./ruleset/cn-ipv6.mrs
+    url: "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/cnipv6.mrs"
+    path: ./ruleset/cnipv6.mrs
     interval: 86400
 
   adobe:
@@ -363,7 +363,7 @@ rule-providers:
 
 `ruleset/list/` 下的 `.list` 文件有两类来源：
 
-- 由 13 个上游规则集、APNIC 生成的 `cn-ipv4` / `cn-ipv6` 及 `custom/domain`、`custom/ipcidr` 生成的 `.mrs` 转换而来，这部分使用如下通用格式。
+- 由 13 个上游规则集、APNIC 生成的 `cnipv4` / `cnipv6` 及 `custom/domain`、`custom/ipcidr` 生成的 `.mrs` 转换而来，这部分使用如下通用格式。
 - `custom/list/*.list` 原样复制而来，不要求通用格式（当前 `hongguo` 为 Quantumult X 的 `HOST-SUFFIX` / `HOST-KEYWORD` 格式）。
 
 `custom/mrs/` 完全不参与 list 生成，只把 `ruleset/mrs/` 中尚不存在同名文件的原文件复制过去，同名则跳过。由 `.mrs` 生成的 list 使用各客户端通用的 Surge 规则集文本：每行一条规则、不含策略。
