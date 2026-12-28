@@ -41,6 +41,16 @@ jobs:
         run: |
           ./scripts/build.sh
 
+      - name: Build APNIC CN IP rulesets
+        run: |
+          mkdir -p raw/apnic
+          curl -fsSL --retry 3 --retry-delay 2 --max-time 120 \
+            -o raw/apnic/delegated-apnic-latest.txt \
+            https://ftp.apnic.net/stats/apnic/delegated-apnic-latest
+          python3 scripts/build_apnic.py \
+            --input raw/apnic/delegated-apnic-latest.txt \
+            --output out/apnic
+
       - name: Preserve skipped upstream rulesets
         run: |
           # 上游暂时为空时 build.sh 会跳过该规则集，这里备份上次发布的 MRS 以便继续发布
@@ -77,6 +87,10 @@ jobs:
           # YAML custom（含与同名上游的合并结果）放在 keep 之后，覆盖旧的上游保底版本
           if compgen -G "out/custom/*.mrs" > /dev/null; then
             cp -f out/custom/*.mrs ruleset/mrs/
+          fi
+          # APNIC 生成的中国 IPv4/IPv6 规则集也进入排除和 list 生成主流程
+          if compgen -G "out/apnic/*.mrs" > /dev/null; then
+            cp -f out/apnic/*.mrs ruleset/mrs/
           fi
 
           # 在生成 list 之前，对 MRS 主流程的结果应用 custom/exclude/<name>.list 精确排除

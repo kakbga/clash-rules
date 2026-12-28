@@ -11,10 +11,11 @@ The generated files use the Surge rule-set syntax without a policy:
 Shadowrocket, Loon and Surge can use these lists directly as RULE-SET files.
 Quantumult X can use them after its resource parser is enabled.
 
-For list generation, the input is the .mrs files compiled by scripts/build.sh
-from upstream data and custom/domain or custom/ipcidr YAML (including merged
-results). mihomo decodes them so each .list stays semantically identical to its
-.mrs ruleset. Raw files under custom/mrs and custom/list are not read here.
+For list generation, the input is generated .mrs files: upstream data and
+custom/domain or custom/ipcidr YAML compiled by scripts/build.sh (including
+merged results), plus the APNIC CN IPv4/IPv6 rulesets from scripts/build_apnic.py.
+mihomo decodes them so each .list stays semantically identical to its .mrs
+ruleset. Raw files under custom/mrs and custom/list are not read here.
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
-# Loyalsoldier source rulesets built by scripts/build.sh.
+# Loyalsoldier source domain rulesets built by scripts/build.sh.
 DOMAIN_RULES = frozenset(
     {
         "reject",
@@ -46,13 +47,16 @@ DOMAIN_RULES = frozenset(
         "tld-not-cn",
     }
 )
-IPCIDR_RULES = frozenset({"telegramcidr", "cncidr", "lancidr"})
+UPSTREAM_IPCIDR_RULES = frozenset({"telegramcidr", "cncidr", "lancidr"})
+APNIC_RULES = frozenset({"apnic-cn-ipv4", "apnic-cn-ipv6"})
+IPCIDR_RULES = UPSTREAM_IPCIDR_RULES | APNIC_RULES
 
 REPOSITORY_URL = "https://github.com/kakbga/clash-rules"
 LIST_BASE_URL = (
     "https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list"
 )
 UPSTREAM_URL = "https://github.com/Loyalsoldier/clash-rules"
+APNIC_URL = "https://ftp.apnic.net/stats/apnic/delegated-apnic-latest"
 BEIJING_TZ = timezone(timedelta(hours=8))
 UPDATED_RE = re.compile(r"^#\s*Updated\s*:\s*(.+?)\s*$")
 
@@ -73,6 +77,8 @@ RULESET_DESCRIPTIONS = {
     "adobe": "Adobe 屏蔽域名（自定义）",
     "ai": "AI 合集代理域名（自定义）",
     "steamcn": "Steam 直连相关域名（自定义）",
+    "apnic-cn-ipv4": "APNIC 中国 IPv4 地址段",
+    "apnic-cn-ipv6": "APNIC 中国 IPv6 地址段",
 }
 
 
@@ -104,7 +110,9 @@ def ruleset_description(name: str, behavior: str) -> str:
 
 
 def ruleset_source(name: str, behavior: str) -> str:
-    if name in DOMAIN_RULES or name in IPCIDR_RULES:
+    if name in APNIC_RULES:
+        return APNIC_URL
+    if name in DOMAIN_RULES or name in UPSTREAM_IPCIDR_RULES:
         return UPSTREAM_URL
     return f"custom/{behavior}/{name}.yaml"
 
