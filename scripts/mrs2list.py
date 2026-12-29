@@ -77,6 +77,7 @@ RULESET_DESCRIPTIONS = {
     "google": "谷歌服务域名",
     "icloud": "iCloud 可直连域名",
     "tld-not-cn": "非CN顶级域名",
+    "telegram": "Telegram 域名 段",
     "telegramcidr": "Telegram IP 段",
     "greatfire": "GreatFire 域名列表",
     "adobe": "Adobe 屏蔽域名（自定义）",
