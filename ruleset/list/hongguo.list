@@ -16,8 +16,8 @@ DOMAIN-KEYWORD,ad-union-sdk
 DOMAIN-KEYWORD,be-pack
 DOMAIN-KEYWORD,hongguo.ad
 DOMAIN-SUFFIX,ad.pangle.cn
-DOMAIN-WILDCARD,ads*-normal.zijieapi.com,
-# DOMAIN-SUFFIX,zijieapi.com
+DOMAIN-SUFFIX,ad.pangolin.cn
+DOMAIN-WILDCARD,ads*-normal.zijieapi.com
 DOMAIN-KEYWORD,tnc.snssdk
 # abclq/home-dns-adblock 
 DOMAIN-SUFFIX,activity-ag.awemeughun.com
