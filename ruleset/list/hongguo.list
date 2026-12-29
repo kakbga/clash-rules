@@ -1,0 +1,21 @@
+# Rule Set      : hongguo
+# Description   : 红果App广告、埋点、统计域名（自定义）
+# Type          : domain
+# Format        : Surge-style rule set
+# Repository    : https://github.com/kakbga/clash-rules
+# Source        : /custom/list/hongguo.list
+# Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list
+# Updated       : 2026-12-28 12:32:00 +08:00
+# Rule Count    : 11
+
+DOMAIN-SUFFIX,hongguoapp.com
+DOMAIN-SUFFIX,hongguosdk.com
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com
+DOMAIN-SUFFIX,pglstatp-toutiao.com
+DOMAIN-KEYWORD,ad-union-sdk
+DOMAIN-KEYWORD,be-pack
+DOMAIN-KEYWORD,hongguo.ad
+DOMAIN-SUFFIX,ad.pangle.cn
+DOMAIN-SUFFIX,ad.pangolin.cn
+DOMAIN-WILDCARD,ads*-normal.zijieapi.com
+DOMAIN-KEYWORD,tnc.snssdk

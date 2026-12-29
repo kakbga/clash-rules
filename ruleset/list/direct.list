@@ -5,8 +5,8 @@
 # Repository    : https://github.com/kakbga/clash-rules
 # Source        : https://github.com/Loyalsoldier/clash-rules
 # Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list
-# Updated       : 2026-12-29 16:27:59 +08:00
-# Rule Count    : 108541
+# Updated       : 2026-12-29 23:01:10 +08:00
+# Rule Count    : 108539
 
 DOMAIN,account-cn.alibabacloud.com
 DOMAIN,api.alibabacloud.com
@@ -69231,7 +69231,6 @@ DOMAIN-SUFFIX,pangolin-dsp-toutiao.com
 DOMAIN-SUFFIX,pangolin-hl.snssdk.com
 DOMAIN-SUFFIX,pangolin-lf.snssdk.com
 DOMAIN-SUFFIX,pangolin-lq.snssdk.com
-DOMAIN-SUFFIX,pangolin-sdk-toutiao.com
 DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com
 DOMAIN-SUFFIX,pangolin-sdk-toutiao2.com
 DOMAIN-SUFFIX,pangolin-sdk-toutiao3.com
@@ -69799,7 +69798,6 @@ DOMAIN-SUFFIX,pgl-world.com
 DOMAIN-SUFFIX,pglstatp-sdk-toutiao.com
 DOMAIN-SUFFIX,pglstatp-snssdk-toutiao.com
 DOMAIN-SUFFIX,pglstatp-toutiao-b.com
-DOMAIN-SUFFIX,pglstatp-toutiao.com
 DOMAIN-SUFFIX,pgmcatalyst.com
 DOMAIN-SUFFIX,pgos.cc
 DOMAIN-SUFFIX,pgosglobal.com
