@@ -204,6 +204,7 @@ rules:
 | google | domain | [google.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/google.mrs) | [google.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/google.list) | 谷歌服务域名 |
 | icloud | domain | [icloud.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/icloud.mrs) | [icloud.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/icloud.list) | iCloud 可直连域名 |
 | tld-not-cn | domain | [tld-not-cn.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/tld-not-cn.mrs) | [tld-not-cn.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/tld-not-cn.list) | 非 .cn 顶级域名 |
+| telegram | domain | [telegramcidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/telegram.mrs) | [telegramcidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/telegram.list) | Telegram 域名 段 
 | telegramcidr | ipcidr | [telegramcidr.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/telegramcidr.mrs) | [telegramcidr.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/telegramcidr.list) | Telegram IP 段 |
 | greatfire | domain | [greatfire.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/greatfire.mrs) | [greatfire.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/greatfire.list) | GreatFire 域名列表 |
 | adobe | domain | [adobe.mrs](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/mrs/adobe.mrs) | [adobe.list](https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/adobe.list) | Adobe 屏蔽域名（自定义） |
@@ -362,18 +363,13 @@ rule-providers:
     interval: 86400
 ```
 
-> `hongguo` 是 Quantumult X 格式（`HOST-SUFFIX` / `HOST-KEYWORD`）的规则集，仅发布到 `ruleset/list/hongguo.list`，没有 `hongguo.mrs`。它不是 Surge/Mihomo 通用 list，不能作为普通 `RULE-SET` 或 Mihomo `classical` 规则集引用。
-
----
 
 ## 通用 list 格式（Shadowrocket / Loon / Surge / Quantumult X）
 
 `ruleset/list/` 下的 `.list` 文件有两类来源：
 
 - 由 13 个上游规则集、APNIC 生成的 `cnipv4` / `cnipv6` 及 `custom/domain`、`custom/ipcidr` 生成的 `.mrs` 转换而来，这部分使用如下通用格式。
-- `custom/list/*.list` 原样复制而来，不要求通用格式（当前 `hongguo` 为 Quantumult X 的 `HOST-SUFFIX` / `HOST-KEYWORD` 格式）。
-
-`custom/mrs/` 完全不参与 list 生成，只把 `ruleset/mrs/` 中尚不存在同名文件的原文件复制过去，同名则跳过。由 `.mrs` 生成的 list 使用各客户端通用的 Surge 规则集文本：每行一条规则、不含策略。
+- `custom/mrs/` 与`custom/list/` 完全不参与 list 生成，只把 `ruleset/mrs/` 中尚不存在同名文件的原文件复制过去，同名则跳过。
 
 由 `scripts/mrs2list.py` 生成的通用 list 顶部带 `#` 注释文件头，以 `direct` 为例：
 
