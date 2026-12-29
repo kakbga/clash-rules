@@ -1,5 +1,5 @@
 # Rule Set      : telegram
-# Description   : 自定义 domain 规则集
+# Description   : Telegram 域名 段
 # Type          : domain
 # Format        : Surge-style rule set
 # Repository    : https://github.com/kakbga/clash-rules
