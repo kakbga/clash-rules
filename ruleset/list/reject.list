@@ -5,8 +5,8 @@
 # Repository    : https://github.com/kakbga/clash-rules
 # Source        : https://github.com/Loyalsoldier/clash-rules
 # Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/reject.list
-# Updated       : 2026-12-30 04:24:59 +08:00
-# Rule Count    : 221765
+# Updated       : 2026-12-29 13:28:37 +08:00
+# Rule Count    : 221764
 
 DOMAIN,1500020991.vodplayer.wxamedia.com
 DOMAIN,1500022744.vodplayer.wxamedia.com
@@ -208,7 +208,6 @@ DOMAIN,hanlanad.com
 DOMAIN,hc-ssp.sm.cn
 DOMAIN,heads-ak.spotify.com.edgesuite.net
 DOMAIN,heads-fa.spotify.com
-DOMAIN,hif-dliq.deepseek.com
 DOMAIN,houyi.kkmh.com
 DOMAIN,hpplay.cdn.cibn.cc
 DOMAIN,huichuan-mc.sm.cn
