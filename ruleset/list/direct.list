@@ -5,8 +5,8 @@
 # Repository    : https://github.com/kakbga/clash-rules
 # Source        : https://github.com/Loyalsoldier/clash-rules
 # Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/direct.list
-# Updated       : 2026-12-29 13:28:37 +08:00
-# Rule Count    : 108543
+# Updated       : 2026-12-29 16:27:59 +08:00
+# Rule Count    : 108542
 
 DOMAIN,account-cn.alibabacloud.com
 DOMAIN,api.alibabacloud.com
@@ -59765,7 +59765,6 @@ DOMAIN-SUFFIX,log.sina.cn
 DOMAIN-SUFFIX,log.tbs.qq.com
 DOMAIN-SUFFIX,log.umtrack.com
 DOMAIN-SUFFIX,log.v2.hunantv.com
-DOMAIN-SUFFIX,log.zijieapi.com
 DOMAIN-SUFFIX,log2.sina.cn
 DOMAIN-SUFFIX,logacg.com
 DOMAIN-SUFFIX,logclub.com
