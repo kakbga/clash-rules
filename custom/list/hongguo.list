@@ -6,7 +6,7 @@
 # Source        : /custom/list/hongguo.list
 # Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/hongguo.list
 # Updated       : 2026-12-28 12:32:00 +08:00
-# Rule Count    : 51
+# Rule Count    : 11
 
 DOMAIN-SUFFIX,hongguoapp.com
 DOMAIN-SUFFIX,hongguosdk.com
@@ -19,44 +19,3 @@ DOMAIN-SUFFIX,ad.pangle.cn
 DOMAIN-SUFFIX,ad.pangolin.cn
 DOMAIN-WILDCARD,ads*-normal.zijieapi.com
 DOMAIN-KEYWORD,tnc.snssdk
-# abclq/home-dns-adblock 
-DOMAIN-SUFFIX,activity-ag.awemeughun.com
-DOMAIN-SUFFIX,ad.toutiao.com
-DOMAIN-SUFFIX,ads-vp5.xhscdn.com
-DOMAIN-SUFFIX,aeventlog.beacon.qq.com
-DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao1.com
-DOMAIN-SUFFIX,comfylink.com
-DOMAIN-SUFFIX,dig.bdurl.net
-DOMAIN-SUFFIX,i-lq.snssdk.com
-DOMAIN-SUFFIX,jomoxc.com
-DOMAIN-SUFFIX,l2-toutiao-quic-ipv6-ml.gslb.ksyuncdn.com
-DOMAIN-SUFFIX,lng.xiaohongshu.com
-DOMAIN-SUFFIX,log3-applog-lf.fqnovel.com
-DOMAIN-SUFFIX,log5-applog-hl.fqnovel.com
-DOMAIN-SUFFIX,log5-applog-lf.fqnovel.com
-DOMAIN-SUFFIX,mon11-misc-hl.fqnovel.com
-DOMAIN-SUFFIX,mon11-misc-lf.fqnovel.com
-DOMAIN-SUFFIX,mon3-misc-lf.fqnovel.com
-DOMAIN-SUFFIX,ndcpp.com
-DOMAIN-SUFFIX,p3-ad-sign.byteimg.com
-DOMAIN-SUFFIX,p6-ad-sign.byteimg.com
-DOMAIN-SUFFIX,p9-ad-sign.byteimg.com
-DOMAIN-SUFFIX,pangle.io
-DOMAIN-SUFFIX,praisewindow.ugsdk.cn
-DOMAIN-SUFFIX,qrstuvwxyzab.com
-DOMAIN-SUFFIX,rtlog3-applog-hl.fqnovel.com
-DOMAIN-SUFFIX,rtlog3-applog-lf.fqnovel.com
-DOMAIN-SUFFIX,rtlog5-applog-hl.fqnovel.com
-DOMAIN-SUFFIX,rtlog5-applog-lf.fqnovel.com
-DOMAIN-SUFFIX,security-lq.snssdk.com
-DOMAIN-SUFFIX,sf3-ttcdn-tos.pstatp.com
-DOMAIN-SUFFIX,spider-tracker.xiaohongshu.com
-DOMAIN-SUFFIX,tnc3-bjlgy.snssdk.com
-DOMAIN-SUFFIX,tracker.xiaomixiaoai.com
-DOMAIN-SUFFIX,vas-lf-x.snssdk.com
-DOMAIN-SUFFIX,webcast5-open-hl.douyin.com
-DOMAIN-SUFFIX,webcast5-open-hl.douyin.com.c.dsa.cdnbuild.net
-DOMAIN-SUFFIX,wmzfylgdsz.com
-DOMAIN-SUFFIX,wuchuyun.com
-DOMAIN-SUFFIX,xinqiucc.com
-DOMAIN-SUFFIX,ydycdn.com
