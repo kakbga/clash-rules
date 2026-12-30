@@ -70,8 +70,8 @@
 
 ```yaml
 payload:
-  - '+.adobe.com'      # DOMAIN-SUFFIX：匹配 adobe.com 及其子域名
-  - 'www.adobe.com'    # DOMAIN：仅精确匹配 www.adobe.com
+  - "+.adobe.com"      # DOMAIN-SUFFIX：匹配 adobe.com 及其子域名
+  - "www.adobe.com"    # DOMAIN：仅精确匹配 www.adobe.com
 ```
 
 domain YAML 目前只支持这两种写法：`+.domain`（后缀，匹配自身及子域名）和纯域名 `domain`（精确匹配）。Mihomo 的 `.domain`（仅子域名）或 `*` 通配写法无法等价生成通用 list，遇到时构建会报错，不会输出错误的规则。
@@ -80,8 +80,8 @@ IP 段源文件示例：
 
 ```yaml
 payload:
-  - '1.2.3.0/24'        # 生成 IP-CIDR
-  - '2001:db8::/32'     # 生成 IP-CIDR6
+  - "1.2.3.0/24"        # 生成 IP-CIDR
+  - "2001:db8::/32"     # 生成 IP-CIDR6
 ```
 
 当前 `custom/list/hongguo.list` 是仅发布 list 的 **Quantumult X 格式**规则集，包含 47 条 `HOST-SUFFIX` 和 4 条 `HOST-KEYWORD`：
