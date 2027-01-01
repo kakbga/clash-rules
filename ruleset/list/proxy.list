@@ -5,8 +5,8 @@
 # Repository    : https://github.com/kakbga/clash-rules
 # Source        : https://github.com/Loyalsoldier/clash-rules
 # Subscribe URL : https://raw.githubusercontent.com/kakbga/clash-rules/main/ruleset/list/proxy.list
-# Updated       : 2026-12-31 12:36:54 +08:00
-# Rule Count    : 27068
+# Updated       : 2027-01-01 12:51:52 +08:00
+# Rule Count    : 27069
 
 DOMAIN,1l-hit.mail.ru
 DOMAIN,1l-hit.vkplay.ru
@@ -23344,6 +23344,7 @@ DOMAIN-SUFFIX,tsumino.com
 DOMAIN-SUFFIX,tsundora.com
 DOMAIN-SUFFIX,tsuradou.noonvob.com
 DOMAIN-SUFFIX,tsyum.com
+DOMAIN-SUFFIX,tt.ru
 DOMAIN-SUFFIX,tt1069.com
 DOMAIN-SUFFIX,ttcdn-us.com
 DOMAIN-SUFFIX,ttl.com.tw
